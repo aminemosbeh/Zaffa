@@ -1,0 +1,26 @@
+# Démarrage complet : `docker compose up --build`  → web sur http://localhost:5173
+# (SQLite embarqué, zéro configuration). Une variante Postgres est commentée plus bas.
+version: "3.9"
+services:
+  api:
+    build: ./apps/api
+    environment:
+      JWT_SECRET: "change-me"
+      PORT: "4000"
+    ports: ["4000:4000"]
+  web:
+    build:
+      context: ./apps/web
+      args:
+        VITE_API_URL: "http://localhost:4000"
+    ports: ["5173:5173"]
+    depends_on: [api]
+
+# --- Variante Postgres (production) ---
+# Décommentez et passez prisma/schema.prisma en provider="postgresql",
+# puis DATABASE_URL="postgresql://zaffa:zaffa@db:5432/zaffa"
+#  db:
+#    image: postgres:16-alpine
+#    environment: { POSTGRES_USER: zaffa, POSTGRES_PASSWORD: zaffa, POSTGRES_DB: zaffa }
+#    volumes: ["zaffa_db:/var/lib/postgresql/data"]
+# volumes: { zaffa_db: {} }

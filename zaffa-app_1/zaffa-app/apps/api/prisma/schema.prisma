@@ -1,0 +1,234 @@
+// Zaffa — schéma de base de données (Prisma + SQLite par défaut)
+// Pour passer en production : changer provider en "postgresql" et DATABASE_URL.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ---------- Utilisateurs & rôles ----------
+enum Role {
+  COUPLE
+  VENDOR
+  ADMIN
+}
+
+model User {
+  id           String         @id @default(cuid())
+  email        String         @unique
+  phone        String?
+  passwordHash String
+  name         String
+  role         Role           @default(COUPLE)
+  createdAt    DateTime       @default(now())
+
+  vendor       VendorProfile?
+  favorites    Favorite[]
+  bookings     Booking[]
+  reviews      Review[]
+  leads        Lead[]
+  wedding      Wedding?
+}
+
+// ---------- Catégories ----------
+enum CatTier {
+  MVP
+  FEATURED
+  PHASE2
+}
+
+model Category {
+  id      String          @id @default(cuid())
+  slug    String          @unique
+  nameFr  String
+  nameAr  String?
+  tier    CatTier         @default(MVP)
+  icon    String?         // identifiant d'icône front
+  order   Int             @default(0)
+  vendors VendorProfile[]
+}
+
+// ---------- Prestataires ----------
+enum Plan {
+  FREE
+  PRO
+  PREMIUM
+}
+
+model VendorProfile {
+  id           String   @id @default(cuid())
+  userId       String   @unique
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  businessName String
+  categoryId   String
+  category     Category @relation(fields: [categoryId], references: [id])
+  governorate  String
+  lat          Float?
+  lng          Float?
+  description  String?
+  priceFrom    Int      @default(0)   // en TND (millimes possibles plus tard)
+  currency     String   @default("TND")
+  verified     Boolean  @default(false)
+  premium      Boolean  @default(false)
+  plan         Plan     @default(FREE)
+  responseRate Int      @default(80)  // % de réponses
+  ratingAvg    Float    @default(0)
+  ratingCount  Int      @default(0)
+  createdAt    DateTime @default(now())
+
+  photos       Photo[]
+  services     Service[]
+  unavailable  Unavailable[]
+  bookings     Booking[]
+  reviews      Review[]
+  leads        Lead[]
+  favoritedBy  Favorite[]
+}
+
+model Photo {
+  id       String        @id @default(cuid())
+  vendorId String
+  vendor   VendorProfile @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  url      String
+  sort     Int           @default(0)
+}
+
+model Service {
+  id       String        @id @default(cuid())
+  vendorId String
+  vendor   VendorProfile @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  label    String
+  price    String        // "6500 DT", "sur devis", "Offerte"...
+}
+
+// Jours indisponibles posés par le prestataire (en plus des réservations)
+model Unavailable {
+  id       String        @id @default(cuid())
+  vendorId String
+  vendor   VendorProfile @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  date     DateTime
+}
+
+// ---------- Réservations & rendez-vous ----------
+enum BookingType {
+  VISIT        // rendez-vous / visite
+  RESERVATION  // réservation avec acompte
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+}
+
+model Booking {
+  id            String        @id @default(cuid())
+  userId        String
+  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  vendorId      String
+  vendor        VendorProfile @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  date          DateTime
+  time          String
+  type          BookingType   @default(VISIT)
+  status        BookingStatus @default(PENDING)
+  depositAmount Int           @default(0)
+  paymentMethod String?       // Flouci / D17 / e-Dinar / Carte
+  reminderChannel String      @default("sms") // sms | email
+  contact       String?
+  reminderSent  Boolean       @default(false)
+  createdAt     DateTime      @default(now())
+}
+
+// ---------- Favoris ----------
+model Favorite {
+  id       String        @id @default(cuid())
+  userId   String
+  user     User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  vendorId String
+  vendor   VendorProfile @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  createdAt DateTime     @default(now())
+
+  @@unique([userId, vendorId])
+}
+
+// ---------- Avis (vérifiés après réservation) ----------
+model Review {
+  id        String        @id @default(cuid())
+  userId    String
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  vendorId  String
+  vendor    VendorProfile @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  rating    Int
+  comment   String?
+  verified  Boolean       @default(false)
+  createdAt DateTime      @default(now())
+}
+
+// ---------- Demandes de devis (leads) ----------
+enum LeadStatus {
+  NEW
+  QUOTED
+  WON
+  LOST
+}
+
+model Lead {
+  id          String        @id @default(cuid())
+  userId      String?
+  user        User?         @relation(fields: [userId], references: [id])
+  vendorId    String
+  vendor      VendorProfile @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  name        String
+  weddingDate DateTime?
+  guests      Int?
+  message     String?
+  status      LeadStatus    @default(NEW)
+  createdAt   DateTime      @default(now())
+}
+
+// ---------- Espace planification du couple ----------
+model Wedding {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date      DateTime?
+  budget    Int      @default(0)
+  governorate String?
+  checklist String?  // JSON sérialisé
+  spending  String?  // JSON sérialisé (répartition)
+  updatedAt DateTime @updatedAt
+}
+
+// ---------- Paiements (acompte / réservation) ----------
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+model Payment {
+  id        String        @id @default(cuid())
+  bookingId String?
+  userId    String
+  provider  String        // flouci | d17 | edinar | card
+  amount    Int
+  currency  String        @default("TND")
+  status    PaymentStatus @default(PENDING)
+  reference String?       // référence renvoyée par le PSP
+  createdAt DateTime      @default(now())
+}
+
+// ---------- OTP (vérification téléphone) ----------
+model Otp {
+  id        String   @id @default(cuid())
+  phone     String
+  codeHash  String
+  expiresAt DateTime
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}

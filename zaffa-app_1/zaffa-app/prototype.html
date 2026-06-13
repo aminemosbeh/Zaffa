@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Zaffa — L'art du mariage tunisien</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Tajawal:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+:root{
+  --ink:#241019;--wine:#6E2040;--wine-deep:#3F1023;--gold:#A9802E;--gold-soft:#DCC084;
+  --champagne:#F4E6C8;--cream:#FBF6EE;--cream-2:#F2E7D8;--rose:#E7C6CA;--teal:#0F5350;
+  --card:#FFFFFF;--muted:#8B7680;--line:#EBDCCF;--line-soft:#F1E7DB;--ok:#2E8568;
+  --sh-sm:0 1px 2px rgba(36,16,25,.05);--sh:0 2px 6px rgba(36,16,25,.05),0 14px 32px -12px rgba(36,16,25,.16);
+  --sh-lg:0 30px 64px -18px rgba(36,16,25,.34);--r:20px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+body::after{content:"";position:fixed;inset:0;z-index:9998;pointer-events:none;opacity:.04;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+h1,h2,h3,.disp{font-family:"Fraunces",Georgia,serif;font-weight:500;letter-spacing:-.012em}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select,textarea{font-family:inherit;font-size:15px;color:var(--ink)}
+::placeholder{color:#b09ba3}
+:focus-visible{outline:2px solid var(--wine);outline-offset:2px;border-radius:8px}
+.eyebrow{font-size:11px;letter-spacing:.22em;text-transform:uppercase;font-weight:700;color:var(--gold)}
+.illo{width:100%;height:100%;display:block}
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+
+/* topbar */
+.topbar{position:sticky;top:0;z-index:1200;background:rgba(251,246,238,.82);backdrop-filter:saturate(150%) blur(14px);border-bottom:1px solid var(--line-soft)}
+.topbar-in{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:18px;padding:13px 24px}
+.brand{display:flex;align-items:baseline;gap:9px;cursor:pointer;user-select:none}
+.brand .mark{font-family:"Fraunces";font-weight:600;font-size:26px;color:var(--wine);letter-spacing:-.02em;line-height:1}
+.brand .ar{font-family:"Tajawal";font-weight:700;font-size:18px;color:var(--gold);position:relative;top:1px}
+.search{flex:1;display:flex;align-items:center;gap:9px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:10px 17px;max-width:380px;box-shadow:var(--sh-sm);transition:border-color .2s,box-shadow .2s}
+.search:focus-within{border-color:var(--gold-soft);box-shadow:0 0 0 4px rgba(220,192,132,.18)}
+.search input{border:none;outline:none;background:none;width:100%}.search svg{flex:none;color:var(--muted)}
+.geo{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:9px 13px;box-shadow:var(--sh-sm)}
+.geo select{border:none;outline:none;background:none;font-weight:600;cursor:pointer}
+.nav{display:flex;align-items:center;gap:3px;margin-left:auto}
+.nav button{padding:10px 14px;border-radius:999px;font-weight:600;font-size:14px;position:relative;transition:background .18s,color .18s}
+.nav button:hover{background:var(--cream-2)}
+.nav button.on{background:var(--wine);color:#fff;box-shadow:0 6px 16px -6px rgba(110,32,64,.6)}
+.nav .gold{color:var(--gold)}
+.fav-dot{position:absolute;top:2px;right:5px;background:var(--gold-soft);color:#4a3608;font-size:10px;font-weight:800;min-width:17px;height:17px;border-radius:9px;display:grid;place-items:center;padding:0 4px}
+
+/* hero */
+.hero{position:relative;overflow:hidden;color:#fff;background:radial-gradient(130% 130% at 82% -20%, #8a2a4e 0%, #5a1733 42%, #340e1f 100%)}
+.hero::before{content:"";position:absolute;inset:0;opacity:.10;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cg fill='none' stroke='%23DCC084' stroke-width='1'%3E%3Crect x='18' y='18' width='36' height='36'/%3E%3Crect x='18' y='18' width='36' height='36' transform='rotate(45 36 36)'/%3E%3Ccircle cx='36' cy='36' r='4'/%3E%3C/g%3E%3C/svg%3E")}
+.hero-in{max-width:1200px;margin:0 auto;padding:60px 24px 66px;position:relative;z-index:2}
+.hero .eyebrow{color:var(--gold-soft)}.hero .rule{width:46px;height:1px;background:var(--gold-soft);opacity:.7;margin:18px 0}
+.hero h1{font-size:clamp(36px,5.8vw,66px);line-height:1.0;margin:0;color:#fff;max-width:13ch}
+.hero h1 em{font-style:italic;color:var(--gold-soft)}
+.hero p{max-width:530px;color:#f0d8e0;margin:22px 0 30px;font-size:17px}
+.hero-cta{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:14px 24px;font-weight:600;font-size:15px;transition:transform .14s cubic-bezier(.2,.8,.2,1),box-shadow .2s,background .2s}
+.btn:active{transform:translateY(1px) scale(.99)}
+.btn-gold{background:linear-gradient(180deg,#ecd49a,#dcc084);color:#3a2a08;box-shadow:0 8px 22px -8px rgba(220,192,132,.7)}
+.btn-gold:hover{transform:translateY(-2px);box-shadow:0 14px 30px -8px rgba(220,192,132,.8)}
+.btn-ghost{background:rgba(255,255,255,.07);color:#fff;border:1px solid rgba(255,255,255,.28)}
+.btn-ghost:hover{background:rgba(255,255,255,.15)}
+.btn-wine{background:var(--wine);color:#fff;box-shadow:0 8px 20px -8px rgba(110,32,64,.6)}
+.btn-wine:hover{background:var(--wine-deep);transform:translateY(-2px)}
+.btn-line{border:1px solid var(--wine);color:var(--wine)}.btn-line:hover{background:var(--wine);color:#fff}
+.hero-stats{display:flex;gap:42px;margin-top:44px;flex-wrap:wrap}
+.hero-stats div{display:flex;flex-direction:column}
+.hero-stats b{font-family:"Fraunces";font-size:28px;font-weight:600;color:#fff}
+.hero-stats span{font-size:12px;color:#e2bfca;letter-spacing:.03em;text-transform:uppercase}
+.petals{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.55}
+.petal{position:absolute;color:var(--gold-soft);opacity:0;animation:fall linear infinite}
+@keyframes fall{0%{transform:translateY(-30px) rotate(0)}10%{opacity:.6}100%{transform:translateY(480px) rotate(220deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.petal{display:none}}
+.h-anim{opacity:0;transform:translateY(20px);animation:rise .9s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+.d1{animation-delay:.05s}.d2{animation-delay:.18s}.d3{animation-delay:.31s}.d4{animation-delay:.44s}.d5{animation-delay:.57s}
+
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+.section{padding:44px 0}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:24px}
+.sec-head h2{font-size:30px;margin:8px 0 0;line-height:1.05}.sec-head .muted{color:var(--muted);font-size:14px}
+.divider{display:flex;align-items:center;gap:12px;color:var(--gold)}.divider svg{width:16px;height:16px}
+
+/* categories */
+.cats{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
+.cat{position:relative;background:var(--card);border:1px solid var(--line-soft);border-radius:20px;
+  padding:22px 12px 18px;min-height:154px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:11px;
+  transition:transform .2s cubic-bezier(.2,.8,.2,1),border-color .2s,box-shadow .25s;cursor:pointer;overflow:hidden}
+.cat::before{content:"";position:absolute;inset:0;opacity:0;background:var(--cat-grad);transition:opacity .25s}
+.cat:hover{transform:translateY(-6px);border-color:var(--gold-soft);box-shadow:var(--sh)}
+.cat:hover::before{opacity:.05}
+.cat.on{border-color:var(--wine);box-shadow:0 0 0 1.5px var(--wine) inset}
+.cat .med{position:relative;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;flex:none;
+  background:var(--cat-soft);box-shadow:inset 0 0 0 1px rgba(255,255,255,.4);transition:transform .28s cubic-bezier(.2,.8,.2,1),background .28s}
+.cat .med .ic{width:30px;height:30px;color:var(--cat);transition:color .28s}
+.cat:hover .med,.cat.on .med{transform:scale(1.07) rotate(-3deg);background:var(--cat-grad)}
+.cat:hover .med .ic,.cat.on .med .ic{color:#fff}
+.cat .nm{position:relative;font-size:13px;font-weight:700;line-height:1.22;text-align:center;color:var(--ink);max-width:13ch}
+.cat .cnt{position:relative;font-size:11px;font-weight:600;color:var(--muted);margin-top:auto;display:flex;align-items:center;gap:5px}
+.cat .cnt::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--cat)}
+.cat.feat{border-color:var(--gold-soft);box-shadow:0 0 0 1px var(--gold-soft)}
+.cat.feat:hover{box-shadow:0 0 0 1px var(--gold-soft),var(--sh)}
+.cat .ftag{position:absolute;top:9px;right:9px;background:linear-gradient(180deg,#ecd49a,#dcc084);color:#3a2a08;font-size:9px;font-weight:800;letter-spacing:.02em;padding:3px 8px;border-radius:999px;z-index:1}
+.cat.p2{background:#fdfbf7}
+.cat.p2 .cnt{color:#b3a3aa}
+.phase2-head{display:flex;align-items:center;gap:14px;margin:32px 0 18px}
+.phase2-head .eyebrow{color:var(--muted);white-space:nowrap}
+.phase2-head i{flex:1;height:1px;background:var(--line)}
+
+/* club banner */
+.club{margin-top:8px;border-radius:24px;overflow:hidden;position:relative;color:#fff;
+  background:linear-gradient(120deg,#3F1023,#6E2040 55%,#0f5350);box-shadow:var(--sh)}
+.club::before{content:"";position:absolute;inset:0;opacity:.12;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cg fill='none' stroke='%23DCC084' stroke-width='1'%3E%3Crect x='16' y='16' width='32' height='32'/%3E%3Crect x='16' y='16' width='32' height='32' transform='rotate(45 32 32)'/%3E%3C/g%3E%3C/svg%3E")}
+.club-in{position:relative;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:26px 30px;flex-wrap:wrap}
+.club .kt{font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:700;color:var(--gold-soft)}
+.club h3{font-size:25px;margin:6px 0 4px;color:#fff}
+.club p{margin:0;color:#f0d8e0;font-size:14.5px;max-width:560px}
+
+/* filters */
+.filters{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line-soft);border-radius:18px;padding:14px 18px;box-shadow:var(--sh);margin-bottom:22px}
+.fl{display:flex;align-items:center;gap:9px}
+.filters label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.filters select{border:1px solid var(--line);background:var(--cream);border-radius:11px;padding:9px 12px;font-weight:600;cursor:pointer}
+input[type=range]{accent-color:var(--wine);height:4px}
+.budget-val{font-weight:700;color:var(--wine);font-variant-numeric:tabular-nums;min-width:84px}
+.locbtn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--teal);color:var(--teal);border-radius:999px;padding:8px 14px;font-weight:700;font-size:13.5px;transition:.18s}
+.locbtn:hover{background:var(--teal);color:#fff}
+.locbtn.active{background:var(--teal);color:#fff}
+.clearf{color:var(--wine);font-weight:700;font-size:13.5px}.clearf:hover{text-decoration:underline}
+.toggle{display:flex;background:var(--cream-2);border-radius:999px;padding:3px;margin-left:auto}
+.toggle button{padding:8px 16px;border-radius:999px;font-weight:700;font-size:13.5px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.toggle button.on{background:#fff;color:var(--wine);box-shadow:var(--sh-sm)}
+
+/* grid + cards */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.vcard{background:var(--card);border:1px solid var(--line-soft);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--sh);transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .28s;position:relative}
+.vcard:hover{transform:translateY(-6px);box-shadow:var(--sh-lg)}
+.vcard.premium{border-color:var(--gold-soft);box-shadow:0 0 0 1px var(--gold-soft),var(--sh)}
+.vphoto{height:184px;position:relative;overflow:hidden}
+.vphoto .bg{position:absolute;inset:0;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.vcard:hover .vphoto .bg{transform:scale(1.06)}
+.vphoto .pat{position:absolute;inset:0;opacity:.16;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='.8'%3E%3Crect x='14' y='14' width='28' height='28'/%3E%3Crect x='14' y='14' width='28' height='28' transform='rotate(45 28 28)'/%3E%3C/g%3E%3C/svg%3E")}
+.vphoto .art{position:absolute;inset:0;display:grid;place-items:center;color:var(--champagne)}
+.vphoto .art svg{width:84px;height:84px;opacity:.92;filter:drop-shadow(0 6px 14px rgba(0,0,0,.22))}
+.vphoto .vgrad{position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(36,16,25,.28))}
+.tag{position:absolute;left:13px;top:13px;background:rgba(251,246,238,.92);color:var(--wine);font-size:11px;font-weight:700;padding:5px 11px;border-radius:999px;box-shadow:var(--sh-sm)}
+.spons{position:absolute;left:13px;bottom:13px;display:inline-flex;align-items:center;gap:5px;background:linear-gradient(180deg,#ecd49a,#dcc084);color:#3a2a08;font-size:10.5px;font-weight:800;padding:5px 10px;border-radius:999px;letter-spacing:.02em;box-shadow:var(--sh-sm)}
+.heart{position:absolute;right:13px;top:13px;width:36px;height:36px;border-radius:50%;background:rgba(251,246,238,.92);display:grid;place-items:center;color:var(--wine);transition:transform .15s,background .2s;box-shadow:var(--sh-sm)}
+.heart:hover{transform:scale(1.1)}.heart.on{background:var(--wine);color:#fff}
+.heart.pop{animation:hpop .42s cubic-bezier(.2,.9,.3,1.4)}
+@keyframes hpop{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+.vbody{padding:16px 18px 18px;display:flex;flex-direction:column;gap:7px;flex:1}
+.vbody h3{font-size:19px;margin:0;line-height:1.15}
+.vmeta{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;flex-wrap:wrap}
+.dist{color:var(--teal);font-weight:700}
+.stars{display:flex;align-items:center;gap:5px;font-weight:600;font-size:13px}.stars .s{color:var(--gold)}
+.vfoot{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;padding-top:12px;border-top:1px solid var(--line-soft)}
+.price small{display:block;color:var(--muted);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:1px}
+.price b{font-family:"Fraunces";font-size:20px;color:var(--wine);font-weight:600}
+.price b span{font-size:12px;color:var(--muted);font-family:"Plus Jakarta Sans";font-weight:600}
+.mini{font-size:13.5px;font-weight:700;color:var(--wine);display:flex;align-items:center;gap:4px;transition:gap .18s}.mini:hover{gap:8px}
+.empty{text-align:center;padding:64px 20px;color:var(--muted)}
+.empty .e-ic{width:54px;height:54px;margin:0 auto 14px;color:var(--gold-soft);opacity:.8}
+
+/* map */
+#mapWrap{display:none}
+#map{height:540px;border-radius:var(--r);border:1px solid var(--line);box-shadow:var(--sh);z-index:1}
+.leaflet-popup-content-wrapper{border-radius:16px;box-shadow:var(--sh-lg)}
+.leaflet-popup-content{margin:14px 16px}
+.pin{width:26px;height:26px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--pc,#6E2040);border:2px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.35);display:grid;place-items:center}
+.pin span{transform:rotate(45deg);color:#fff;font-size:11px;font-weight:800;line-height:1}
+.pin.pp{box-shadow:0 0 0 3px var(--gold-soft),0 3px 8px rgba(0,0,0,.35)}
+.uloc{width:16px;height:16px;border-radius:50%;background:#2b7cff;border:3px solid #fff;box-shadow:0 0 0 5px rgba(43,124,255,.25)}
+.pop-mini b{font-family:"Fraunces";font-size:16px;color:var(--wine)}
+.pop-mini .pm{font-size:12.5px;color:var(--muted);margin:2px 0 8px}
+.pop-mini button{background:var(--wine);color:#fff;border-radius:8px;padding:7px 12px;font-weight:700;font-size:12.5px;width:100%}
+
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(36,16,25,.52);backdrop-filter:blur(5px);z-index:1500;display:none;align-items:flex-start;justify-content:center;padding:36px 16px;overflow:auto}
+.overlay.show{display:flex;animation:fade .25s ease}@keyframes fade{from{opacity:0}to{opacity:1}}
+.modal{background:var(--cream);width:100%;max-width:780px;border-radius:26px;overflow:hidden;box-shadow:var(--sh-lg);animation:pop .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{from{transform:translateY(18px) scale(.97);opacity:0}to{transform:none;opacity:1}}
+.m-hero{height:218px;position:relative;overflow:hidden;display:grid;place-items:center}
+.m-hero .pat{position:absolute;inset:0;opacity:.16;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='.8'%3E%3Crect x='14' y='14' width='28' height='28'/%3E%3Crect x='14' y='14' width='28' height='28' transform='rotate(45 28 28)'/%3E%3C/g%3E%3C/svg%3E")}
+.m-hero .art{color:var(--champagne)}.m-hero .art svg{width:118px;height:118px;opacity:.94;filter:drop-shadow(0 8px 18px rgba(0,0,0,.28))}
+.m-close{position:absolute;right:16px;top:16px;width:40px;height:40px;border-radius:50%;background:rgba(251,246,238,.94);color:var(--ink);display:grid;place-items:center;font-size:17px;box-shadow:var(--sh-sm);z-index:2}
+.m-body{padding:24px 30px 30px}
+.m-top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.m-body h2{font-size:30px;margin:4px 0 8px}
+.m-tags{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 18px}
+.chip{background:var(--cream-2);border:1px solid var(--line);border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:600}
+.chip.t{color:var(--teal);border-color:#bfe0de;background:#e9f5f4}.chip.g{color:#3a2a08;border-color:var(--gold-soft);background:#fbf1d8}
+.m-desc{color:#5e4a53;line-height:1.65;margin:0 0 18px}
+.trust{display:flex;gap:18px;flex-wrap:wrap;margin:0 0 6px}
+.trust div{font-size:13px;color:#5e4a53}.trust b{color:var(--ink)}
+.m-sub{font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;color:var(--gold);margin:22px 0 12px;display:flex;align-items:center;gap:10px}.m-sub::after{content:"";flex:1;height:1px;background:var(--line)}
+.svc{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line-soft);font-size:14.5px}.svc b{color:var(--wine);font-family:"Fraunces";font-weight:600}
+.rev{display:flex;gap:13px;padding:13px 0;border-bottom:1px solid var(--line-soft)}
+.rev .av{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px;background:linear-gradient(135deg,var(--wine),#9c3a5e)}
+.rev .rn{font-weight:700;font-size:14px}.rev .rt{color:#5e4a53;font-size:13.5px;margin-top:3px;line-height:1.5}
+.m-cta{display:flex;gap:12px;margin-top:24px;flex-wrap:wrap}.m-cta .btn-wine{flex:1;justify-content:center}
+.leadform{display:none;margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.leadform.show{display:block;animation:pop .24s ease}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:13px}.field label{font-size:12.5px;font-weight:700}
+.field input,.field textarea{border:1px solid var(--line);border-radius:11px;padding:11px 13px;background:var(--cream);outline:none}
+.field input:focus,.field textarea:focus{border-color:var(--wine)}
+.lead-sent{display:none;text-align:center;padding:26px}.lead-sent.show{display:block;animation:pop .3s ease}
+.lead-sent .big{width:64px;height:64px;margin:0 auto;color:var(--wine)}.lead-sent h3{font-size:24px;margin:12px 0 6px}
+
+/* sparkles */
+.spark{position:absolute;pointer-events:none;color:var(--gold-soft);transform:translate(-50%,-50%);animation:sparkle .85s ease-out forwards;z-index:3;text-shadow:0 0 6px rgba(220,192,132,.7)}
+@keyframes sparkle{0%{opacity:0;transform:translate(-50%,-50%) scale(.2) rotate(0)}25%{opacity:1}100%{opacity:0;transform:translate(-50%,-72%) scale(1.05) rotate(140deg)}}
+/* booking */
+.bk{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:4px}
+@media(max-width:600px){.bk{grid-template-columns:1fr}}
+.cal{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.cal-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.cal-h b{font-family:"Fraunces";font-size:15px}
+.cal-h button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);display:grid;place-items:center;color:var(--wine);font-size:16px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.cal-grid .dow{font-size:10px;color:var(--muted);text-align:center;font-weight:700;padding:2px 0}
+.cal-grid .day{aspect-ratio:1;border-radius:8px;display:grid;place-items:center;font-size:12.5px;font-weight:600;border:1px solid transparent;transition:.12s}
+.cal-grid .day.av{background:#e9f5f1;color:#1e6e54;cursor:pointer}
+.cal-grid .day.av:hover{background:#d3ece2}
+.cal-grid .day.bk{background:#faf0ee;color:#cdb0b0;text-decoration:line-through}
+.cal-grid .day.off{visibility:hidden}
+.cal-grid .day.past{color:#cabcc2}
+.cal-grid .day.sel{background:var(--wine);color:#fff;border-color:var(--wine)}
+.cal-legend{display:flex;gap:14px;margin-top:10px;font-size:11px;color:var(--muted)}
+.cal-legend span{display:flex;align-items:center;gap:5px}.cal-legend i{width:10px;height:10px;border-radius:3px}
+.bk-side .lbl{font-size:12.5px;font-weight:700;margin:0 0 8px}
+.slots{display:flex;gap:8px;flex-wrap:wrap}
+.slot{border:1px solid var(--line);border-radius:10px;padding:8px 13px;font-weight:600;font-size:13px;cursor:pointer}
+.slot.on{background:var(--wine);color:#fff;border-color:var(--wine)}
+.rem{display:flex;gap:8px;margin:6px 0 10px}
+.rem button{flex:1;border:1px solid var(--line);border-radius:10px;padding:9px;font-weight:600;font-size:13px}
+.rem button.on{border-color:var(--teal);background:#e9f5f4;color:var(--teal)}
+.pay{display:none;margin-top:12px;border-top:1px dashed var(--line);padding-top:12px}
+.pay.show{display:block;animation:pop .22s ease}
+.pay .pm{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:8px 0}
+.pmb{border:1px solid var(--line);border-radius:10px;padding:10px;font-weight:700;font-size:12.5px;display:flex;align-items:center;gap:7px;text-align:left}
+.pmb.on{border-color:var(--wine);box-shadow:0 0 0 1px var(--wine) inset}
+.pay .dep{display:flex;justify-content:space-between;align-items:center;background:var(--cream-2);border-radius:12px;padding:12px 14px;margin-bottom:6px}
+.pay .dep b{font-family:"Fraunces";font-size:20px;color:var(--wine)}
+.protect{font-size:11.5px;color:var(--ok);display:flex;align-items:center;gap:6px;margin-top:8px}
+.demo-note{font-size:10.5px;color:var(--muted);text-align:center;margin-top:8px}
+/* toast */
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(180%);background:var(--ink);color:#fff;padding:13px 20px;border-radius:14px;box-shadow:var(--sh-lg);z-index:2000;display:flex;gap:10px;align-items:center;max-width:92%;transition:transform .45s cubic-bezier(.2,.8,.2,1);font-weight:600;font-size:14px}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast .ti{color:var(--gold-soft)}
+/* rdv */
+.rdv{display:flex;gap:16px;align-items:center;background:var(--card);border:1px solid var(--line-soft);border-radius:16px;padding:16px 18px;box-shadow:var(--sh);margin-bottom:14px}
+.rd-ic{width:54px;height:54px;border-radius:14px;flex:none;display:grid;place-items:center;color:var(--champagne)}
+.rd-ic svg{width:30px;height:30px}
+.rd-main{flex:1;min-width:0}.rd-main h3{font-size:18px;margin:0 0 2px}
+.rd-meta{color:var(--muted);font-size:13px;display:flex;gap:10px;flex-wrap:wrap}
+.rd-badge{font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px}
+.rd-visite{background:#e9f5f4;color:var(--teal)}.rd-resa{background:#fbf1d8;color:#7a5a10}
+.rd-act{display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.rd-when{font-weight:700;color:var(--wine);font-size:13px;white-space:nowrap}
+.rd-test{border:1px solid var(--line);border-radius:9px;padding:7px 12px;font-weight:700;font-size:12.5px}
+.rd-test:hover{background:var(--cream-2)}
+@media(max-width:600px){.rdv{flex-wrap:wrap}.rd-act{flex-direction:row;width:100%;justify-content:space-between}}
+/* plan */
+.dash{display:grid;grid-template-columns:1.05fr 1fr;gap:22px}
+.panel{background:var(--card);border:1px solid var(--line-soft);border-radius:var(--r);padding:24px;box-shadow:var(--sh)}
+.panel h3{font-size:21px;margin:0 0 4px;display:flex;align-items:center;gap:10px}.panel h3 .pic{width:24px;height:24px;color:var(--wine)}
+.panel .sub{color:var(--muted);font-size:13.5px;margin:0 0 18px}
+.count{display:flex;gap:14px;margin:10px 0 4px}
+.count .u{flex:1;background:linear-gradient(180deg,var(--cream),var(--cream-2));border:1px solid var(--line-soft);border-radius:16px;padding:16px 8px;text-align:center}
+.count .u b{font-family:"Fraunces";font-size:34px;color:var(--wine);display:block;line-height:1}
+.count .u span{font-size:10.5px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);font-weight:700}
+.dateset input{border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:var(--cream)}
+.bud-in{display:flex;align-items:center;gap:9px;margin:6px 0 18px}
+.bud-in input{width:170px;border:1px solid var(--line);border-radius:12px;padding:11px 13px;background:var(--cream);font-weight:700;font-size:17px}
+.bud-row{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line-soft);font-size:13.5px}
+.bud-row .nm{display:flex;align-items:center;gap:9px;font-weight:600}.bud-row .nm .bic{width:18px;height:18px;color:var(--wine);flex:none}
+.bud-row .sug{color:var(--muted);font-variant-numeric:tabular-nums}
+.bud-row input{width:98px;border:1px solid var(--line);border-radius:9px;padding:7px 9px;background:#fff;text-align:right;font-weight:600}
+.bud-foot{display:flex;justify-content:space-between;margin-top:16px}.bud-foot .lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.bud-foot b{font-family:"Fraunces";font-size:22px;display:block;margin-top:2px}.bud-foot .left b{color:var(--wine)}
+.rem-ok b{color:var(--ok)}.rem-bad b{color:#bd463c}
+.prog{height:10px;background:var(--cream-2);border-radius:999px;overflow:hidden;margin:16px 0 6px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--gold-soft),var(--wine));border-radius:999px;transition:width .4s cubic-bezier(.2,.8,.2,1)}
+.check{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line-soft);cursor:pointer}
+.check .box{width:23px;height:23px;border-radius:8px;border:2px solid var(--line);flex:none;display:grid;place-items:center;color:#fff;transition:.18s}
+.check.done .box{background:var(--ok);border-color:var(--ok)}.check.done .lb{text-decoration:line-through;color:var(--muted)}
+.check .lb{font-size:14.5px;font-weight:600}
+
+/* pricing */
+.ptabs{display:flex;justify-content:center;gap:8px;margin-bottom:30px}
+.ptabs button{padding:11px 22px;border-radius:999px;font-weight:700;border:1px solid var(--line);background:var(--card)}
+.ptabs button.on{background:var(--wine);color:#fff;border-color:var(--wine)}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;align-items:stretch}
+.plan{background:var(--card);border:1px solid var(--line-soft);border-radius:var(--r);padding:28px 26px;box-shadow:var(--sh);display:flex;flex-direction:column;position:relative}
+.plan.hot{border-color:var(--gold-soft);box-shadow:0 0 0 2px var(--gold-soft),var(--sh-lg);transform:translateY(-6px)}
+.plan .ribbon{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:linear-gradient(180deg,#ecd49a,#dcc084);color:#3a2a08;font-size:11px;font-weight:800;letter-spacing:.05em;padding:5px 14px;border-radius:999px;box-shadow:var(--sh-sm)}
+.plan .pn{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--gold)}
+.plan .pp{font-family:"Fraunces";font-size:40px;color:var(--ink);margin:8px 0 2px;line-height:1}
+.plan .pp span{font-size:15px;color:var(--muted);font-family:"Plus Jakarta Sans";font-weight:600}
+.plan .pd{color:var(--muted);font-size:13.5px;margin-bottom:18px;min-height:38px}
+.plan ul{list-style:none;padding:0;margin:0 0 22px;display:flex;flex-direction:column;gap:11px;flex:1}
+.plan li{display:flex;gap:10px;font-size:14px;align-items:flex-start}
+.plan li svg{flex:none;width:18px;height:18px;color:var(--ok);margin-top:1px}
+.plan li.off{color:#b6a3ab}.plan li.off svg{color:#d3c2c8}
+.plan .btn{justify-content:center;width:100%}
+.addons{margin-top:30px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.addon{background:var(--cream-2);border:1px solid var(--line);border-radius:16px;padding:18px}
+.addon b{font-family:"Fraunces";color:var(--wine);font-size:17px}.addon p{margin:6px 0 0;font-size:13px;color:#5e4a53}
+.addon .ap{font-weight:800;color:var(--ink);margin-top:8px;font-size:14px}
+
+/* account / auth */
+.acct{margin-left:6px;position:relative}
+.authbtn{padding:10px 16px;border-radius:999px;font-weight:700;font-size:14px;border:1px solid var(--wine);color:var(--wine)}
+.authbtn:hover{background:var(--wine);color:#fff}
+.avatar{display:flex;align-items:center;gap:8px;padding:5px 13px 5px 5px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:13.5px;box-shadow:var(--sh-sm)}
+.avatar .av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:13px;background:linear-gradient(135deg,var(--wine),#9c3a5e)}
+.acct-menu{position:absolute;right:0;top:50px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh-lg);padding:8px;min-width:200px;display:none;z-index:1300}
+.acct-menu.show{display:block;animation:pop .18s ease}
+.acct-menu a{display:flex;gap:9px;align-items:center;padding:10px 12px;border-radius:9px;font-weight:600;font-size:14px;cursor:pointer}
+.acct-menu a:hover{background:var(--cream-2)}
+.acct-menu .sep{height:1px;background:var(--line-soft);margin:6px 4px}
+.auth-card{background:var(--cream);width:100%;max-width:440px;border-radius:24px;overflow:hidden;box-shadow:var(--sh-lg);animation:pop .3s cubic-bezier(.2,.8,.2,1)}
+.auth-top{position:relative;padding:26px 28px 0}.auth-top .mark{font-family:"Fraunces";font-size:24px;color:var(--wine)}
+.auth-close{position:absolute;right:16px;top:16px;width:34px;height:34px;border-radius:50%;background:#fff;border:1px solid var(--line);display:grid;place-items:center}
+.auth-tabs{display:flex;gap:6px;margin:18px 28px 0;background:var(--cream-2);border-radius:999px;padding:4px}
+.auth-tabs button{flex:1;padding:9px;border-radius:999px;font-weight:700;font-size:14px;color:var(--muted)}
+.auth-tabs button.on{background:#fff;color:var(--wine);box-shadow:var(--sh-sm)}
+.auth-body{padding:18px 28px 26px}
+.role{display:flex;gap:8px;margin-bottom:14px}
+.role button{flex:1;border:1px solid var(--line);border-radius:12px;padding:11px 8px;font-weight:700;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--ink)}
+.role button.on{border-color:var(--wine);color:var(--wine);box-shadow:0 0 0 1px var(--wine) inset}
+.role button small{font-weight:600;font-size:10.5px;color:var(--muted)}
+.social-btns{display:flex;flex-direction:column;gap:9px}
+.sbtn{display:flex;align-items:center;justify-content:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:11px;font-weight:700;font-size:14px;background:#fff}
+.sbtn:hover{background:var(--cream-2)}.sbtn .g{font-weight:800;font-size:16px}
+.auth-sep{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12px;margin:14px 0}
+.auth-sep i{flex:1;height:1px;background:var(--line)}
+.auth-foot{font-size:12.5px;color:var(--muted);text-align:center;margin-top:12px}
+.auth-foot a{color:var(--wine);font-weight:700;cursor:pointer}
+.demo-note2{font-size:10.5px;color:var(--muted);text-align:center;margin-top:10px}
+.gate{display:flex;align-items:center;gap:16px;background:linear-gradient(120deg,#fbf1d8,#f7e8cf);border:1px solid var(--gold-soft);border-radius:18px;padding:16px 20px;margin-bottom:24px;box-shadow:var(--sh-sm)}
+.gate .gi{width:44px;height:44px;border-radius:12px;background:#fff;display:grid;place-items:center;color:var(--wine);flex:none}
+.gate .gt{flex:1}.gate .gt b{font-family:"Fraunces";font-size:17px;color:var(--ink);display:block;line-height:1.2}
+.gate .gt span{font-size:13.5px;color:#7a5a3a}
+.gate .btn{flex:none}
+@media(max-width:600px){.gate{flex-wrap:wrap}.gate .btn{width:100%;justify-content:center}}
+.gate-lock{max-width:520px;margin:30px auto 8px;text-align:center;background:var(--card);border:1px solid var(--line-soft);border-radius:24px;padding:46px 32px;box-shadow:var(--sh)}
+.gate-lock .gl-ic{width:68px;height:68px;border-radius:50%;margin:0 auto 18px;display:grid;place-items:center;color:var(--wine);background:var(--cream-2)}
+.gate-lock h3{font-size:26px;margin:0 0 8px}
+.gate-lock p{color:var(--muted);font-size:14.5px;margin:0 auto 22px;max-width:390px;line-height:1.55}
+.gate-lock .gl-cta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.gate-lock .gl-note{font-size:12px;color:var(--muted);margin-top:14px}
+/* share */
+.share{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 2px}
+.share button{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:999px;padding:8px 13px;font-weight:700;font-size:12.5px;background:#fff}
+.share button:hover{background:var(--cream-2)}
+/* instagram strip */
+.ig-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:20px}
+.ig-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+@media(max-width:920px){.ig-grid{grid-template-columns:repeat(3,1fr)}}
+.ig{position:relative;aspect-ratio:1;border-radius:16px;overflow:hidden;cursor:pointer;box-shadow:var(--sh-sm)}
+.ig .bg{position:absolute;inset:0;transition:transform .4s}.ig:hover .bg{transform:scale(1.07)}
+.ig .pat{position:absolute;inset:0;opacity:.16;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='.7'%3E%3Crect x='11' y='11' width='22' height='22'/%3E%3Crect x='11' y='11' width='22' height='22' transform='rotate(45 22 22)'/%3E%3C/g%3E%3C/svg%3E")}
+.ig .art{position:absolute;inset:0;display:grid;place-items:center;color:var(--champagne)}.ig .art svg{width:46px;height:46px;opacity:.9}
+.ig .ov{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:space-between;padding:9px 11px;color:#fff;font-size:12px;font-weight:700;opacity:0;background:linear-gradient(transparent,rgba(36,16,25,.55));transition:opacity .2s}
+.ig:hover .ov{opacity:1}
+/* footer social */
+.fsoc{display:flex;gap:10px;margin-top:16px}
+.fsoc a{width:38px;height:38px;border-radius:50%;border:1px solid #5a2c38;display:grid;place-items:center;color:#e8d2db;margin:0}
+.fsoc a:hover{background:var(--gold-soft);color:#3a2a08;border-color:var(--gold-soft)}
+/* footer */
+.footer{background:var(--ink);color:#e8d2db;margin-top:36px;position:relative;overflow:hidden}
+.footer::before{content:"";position:absolute;inset:0;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cg fill='none' stroke='%23DCC084' stroke-width='1'%3E%3Crect x='18' y='18' width='36' height='36'/%3E%3Crect x='18' y='18' width='36' height='36' transform='rotate(45 36 36)'/%3E%3C/g%3E%3C/svg%3E")}
+.footer-in{max-width:1200px;margin:0 auto;padding:42px 24px;display:flex;justify-content:space-between;gap:26px;flex-wrap:wrap;position:relative}
+.footer .mark{font-family:"Fraunces";font-size:24px;color:#fff}.footer p{color:#bb95a3;font-size:13.5px;margin-top:10px}
+.footer a{color:#cba6b4;text-decoration:none;font-size:14px;display:block;margin:8px 0;transition:color .18s;cursor:pointer}.footer a:hover{color:var(--gold-soft)}
+.footer h4{font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:var(--gold-soft);margin:0 0 12px}
+.foot-note{border-top:1px solid #46232f;text-align:center;padding:18px;font-size:12.5px;color:#a98191;position:relative}
+
+.view{display:none}.view.on{display:block;animation:fade .35s ease}
+@media(max-width:920px){.cats{grid-template-columns:repeat(4,1fr)}.grid,.plans,.addons{grid-template-columns:repeat(2,1fr)}.dash{grid-template-columns:1fr}}
+@media(max-width:680px){.search{display:none}.nav button{padding:9px 10px;font-size:13px}.cats{grid-template-columns:repeat(3,1fr)}.grid,.plans,.addons{grid-template-columns:1fr}.hero-in{padding:46px 20px 52px}.topbar-in{flex-wrap:wrap}.m-body{padding:20px}.toggle{margin-left:0}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand" onclick="go('discover')" tabindex="0" role="button" onkeydown="if(event.key==='Enter')go('discover')"><span class="mark">Zaffa</span><span class="ar">زفّة</span></div>
+    <div class="search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="q" type="text" placeholder="Une salle, un photographe…" oninput="render()"/></div>
+    <div class="geo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--wine)" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><select id="geo" onchange="render()" aria-label="Gouvernorat"></select></div>
+    <nav class="nav">
+      <button id="nav-discover" class="on" onclick="go('discover')">Découvrir</button>
+      <button id="nav-fav" onclick="go('fav')">Favoris<span id="favDot" class="fav-dot" style="display:none">0</span></button>
+      <button id="nav-plan" onclick="go('plan')">Mon mariage</button>
+      <button id="nav-rdv" onclick="go('rdv')">Mes RDV<span id="rdvDot" class="fav-dot" style="display:none">0</span></button>
+      <button id="nav-premium" class="gold" onclick="go('premium')">★ Premium</button>
+      <div class="acct" id="acctWrap"></div>
+    </nav>
+  </div>
+</header>
+
+<!-- DISCOVER -->
+<main id="view-discover" class="view on">
+  <section class="hero">
+    <div class="petals" id="petals"></div>
+    <div class="hero-in">
+      <div class="eyebrow h-anim d1">Le mariage tunisien, réuni en un seul lieu</div>
+      <div class="rule h-anim d2"></div>
+      <h1 class="h-anim d2">Tout pour dire<br><em>« na'am »</em> sereinement.</h1>
+      <p class="h-anim d3">Trouvez les meilleurs prestataires <b>près de chez vous</b>, comparez les avis, demandez vos devis et organisez tout — au même endroit.</p>
+      <div class="hero-cta h-anim d4">
+        <button class="btn btn-gold" onclick="useLocation()">📍 Voir les prestataires près de moi</button>
+        <button class="btn btn-ghost" onclick="go('plan')">Organiser mon mariage</button>
+      </div>
+      <div class="hero-stats h-anim d5">
+        <div><b id="stat-v">—</b><span>Prestataires vérifiés</span></div>
+        <div><b>24</b><span>Gouvernorats</span></div>
+        <div><b>20</b><span>Catégories</span></div>
+        <div><b>4.8★</b><span>Note moyenne</span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap section reveal" id="catSection">
+    <div class="sec-head"><div><div class="eyebrow">Catégories prioritaires · MVP</div><h2>Parcourir par catégorie</h2></div><span class="muted">Touchez une catégorie pour filtrer</span></div>
+    <div class="cats" id="cats"></div>
+    <div class="phase2-head reveal"><span class="eyebrow">Phase 2 · Bientôt</span><i></i></div>
+    <div class="cats" id="cats2"></div>
+    <div class="club reveal" style="margin-top:30px;background:linear-gradient(120deg,#123f3c,#235e8a 55%,#A9802E)">
+      <div class="club-in">
+        <div><div class="kt">Après le mariage · Lune de miel</div><h3>Votre voyage de noces, clé en main</h3><p>Maldives, Istanbul, Zanzibar, Santorin… Nos agences de voyage partenaires composent votre escapade romantique selon votre budget — vols, hôtels 5★ et transferts inclus.</p></div>
+        <button class="btn btn-gold" onclick="pickCat('honeymoon')">Voir les agences de voyage →</button>
+      </div>
+    </div>
+    <div class="club reveal" style="margin-top:18px">
+      <div class="club-in">
+        <div><div class="kt">Nouveau · Zaffa Club</div><h3>L'expérience mariage sans stress</h3><p>Conciergerie dédiée, remises exclusives chez nos partenaires, site web de mariage, invitations digitales et cagnotte cadeaux. Tout pour votre grand jour.</p></div>
+        <button class="btn btn-gold" onclick="go('premium')">Découvrir le Club →</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap section reveal">
+    <div class="ig-head"><div><div class="eyebrow">Communauté</div><h2 style="margin:8px 0 0;font-size:27px">Suivez‑nous sur Instagram</h2></div><button class="btn btn-line" onclick="showToast('Ouverture d’Instagram @zaffa.tn… (démo)')">@zaffa.tn →</button></div>
+    <div class="ig-grid" id="igGrid"></div>
+  </div>
+
+  <div class="wrap section" style="padding-top:4px">
+    <div class="filters reveal">
+      <button class="locbtn" id="locBtn" onclick="useLocation()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg><span id="locLbl">Près de moi</span></button>
+      <div class="fl"><label>Budget max</label><input id="budget" type="range" min="200" max="20000" step="100" value="20000" oninput="render()" style="width:150px"><span class="budget-val" id="budgetVal">20 000 DT</span></div>
+      <div class="fl"><label>Trier</label><select id="sort" onchange="onSort()"><option value="rec">Pertinence</option><option value="rate">Mieux notés</option><option value="near">Les plus proches</option><option value="lo">Prix croissant</option><option value="hi">Prix décroissant</option></select></div>
+      <div class="fl"><label>Disponible le</label><input id="availDate" type="date" onchange="render()" style="border:1px solid var(--line);background:var(--cream);border-radius:11px;padding:8px 10px;font-weight:600"></div>
+      <button class="clearf" onclick="clearFilters()">Réinitialiser</button>
+      <div class="toggle"><button id="tg-list" class="on" onclick="setMode('list')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="5" rx="1"/><rect x="3" y="13" width="18" height="5" rx="1"/></svg>Liste</button><button id="tg-map" onclick="setMode('map')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg>Carte</button></div>
+    </div>
+
+    <div class="sec-head reveal"><div><div class="divider"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/></svg></div><h2 id="resTitle" style="margin-top:10px">Tous les prestataires</h2></div><span class="muted" id="resCount"></span></div>
+    <div class="grid" id="grid"></div>
+    <div id="mapWrap"><div id="map"></div></div>
+  </div>
+</main>
+
+<!-- FAV -->
+<main id="view-fav" class="view">
+  <div class="wrap section"><div id="gateFav"></div><div id="favContent"><div class="sec-head"><div><div class="eyebrow">Votre sélection</div><h2>Mes favoris</h2></div><span class="muted" id="favCount"></span></div><div class="grid" id="favGrid"></div></div></div>
+</main>
+
+<!-- PLAN -->
+<main id="view-plan" class="view">
+  <div class="hero" style="background:radial-gradient(130% 130% at 18% -20%, #11605c 0%, #0a423f 50%, #1c2520 100%)">
+    <div class="hero-in" style="padding:46px 24px 50px"><div class="eyebrow" style="color:var(--gold-soft)">Votre tableau de bord</div><div class="rule"></div><h1 style="font-size:clamp(30px,4.8vw,48px)">Organisez votre grand jour</h1><p style="color:#cdeae7">Compte à rebours, budget et check‑list — tout au même endroit.</p></div>
+  </div>
+  <div class="wrap section"><div id="gatePlan"></div><div id="planContent" class="dash">
+    <div style="display:flex;flex-direction:column;gap:22px">
+      <div class="panel reveal"><h3><span class="pic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg></span>Compte à rebours</h3><p class="sub">Choisissez la date de votre mariage.</p><div class="dateset"><input id="wdate" type="date" onchange="updateCountdown()"></div><div class="count" id="countWrap" style="display:none"><div class="u"><b id="cd-d">0</b><span>Jours</span></div><div class="u"><b id="cd-w">0</b><span>Semaines</span></div><div class="u"><b id="cd-m">0</b><span>Mois</span></div></div></div>
+      <div class="panel reveal"><h3><span class="pic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h18v12H3z"/><path d="M3 11h18M7 15h4"/></svg></span>Budget</h3><p class="sub">Entrez votre budget global — la répartition recommandée s'ajuste seule.</p><div class="bud-in"><input id="totBudget" type="number" placeholder="ex : 15000" value="15000" oninput="renderBudget()"><span style="font-weight:700;color:var(--muted)">DT</span></div><div id="budgetRows"></div><div class="bud-foot"><div class="left"><span class="lbl">Total dépensé</span><b id="spentTot">0 DT</b></div><div id="remBlock" class="rem-ok" style="text-align:right"><span class="lbl">Restant</span><b id="remTot">— DT</b></div></div></div>
+    </div>
+    <div class="panel reveal"><h3><span class="pic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3 8-8"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>Check‑list du mariage</h3><p class="sub">Les grandes étapes d'un mariage tunisien, dans l'ordre.</p><div class="prog"><i id="progBar" style="width:0%"></i></div><p class="sub" id="progLbl" style="margin:0 0 10px">0 / 0 tâches terminées</p><div id="checklist"></div></div>
+  </div></div>
+</main>
+
+<!-- PREMIUM / PRICING -->
+<main id="view-premium" class="view">
+  <div class="hero" style="background:radial-gradient(130% 130% at 80% -20%, #8a2a4e 0%, #5a1733 45%, #340e1f 100%)">
+    <div class="hero-in" style="padding:48px 24px 52px;text-align:center">
+      <div class="eyebrow" style="color:var(--gold-soft)">Tarifs Zaffa</div><div class="rule" style="margin:18px auto"></div>
+      <h1 style="margin:0 auto;font-size:clamp(30px,4.8vw,50px)">Choisissez votre formule</h1>
+      <p style="margin:18px auto 0;color:#f0d8e0">Pour les couples comme pour les prestataires — commencez gratuitement, passez au niveau supérieur quand vous le souhaitez.</p>
+    </div>
+  </div>
+  <div class="wrap section">
+    <div class="ptabs"><button id="pt-couple" class="on" onclick="setPlan('couple')">Pour les couples</button><button id="pt-vendor" onclick="setPlan('vendor')">Pour les prestataires</button></div>
+    <div id="planArea"></div>
+    <div id="addonArea"></div>
+  </div>
+</main>
+
+<main id="view-rdv" class="view">
+  <div class="hero" style="background:radial-gradient(130% 130% at 80% -20%, #11605c 0%, #0a423f 50%, #1c2520 100%)">
+    <div class="hero-in" style="padding:46px 24px 50px"><div class="eyebrow" style="color:var(--gold-soft)">Votre agenda</div><div class="rule"></div><h1 style="font-size:clamp(30px,4.8vw,46px)">Mes rendez‑vous & réservations</h1><p style="color:#cdeae7">Vos visites et réservations, avec rappel automatique avant la date.</p></div>
+  </div>
+  <div class="wrap section"><div id="gateRdv"></div><div id="rdvList"></div></div>
+</main>
+
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeModal()"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="overlay" id="authOverlay" onclick="if(event.target===this)closeAuth()"><div class="auth-card" id="authCard" role="dialog" aria-modal="true"></div></div>
+
+<footer class="footer">
+  <div class="footer-in">
+    <div style="max-width:290px"><div class="mark">Zaffa <span style="font-family:Tajawal;color:var(--gold-soft);font-size:17px">زفّة</span></div><p>La plateforme qui réunit tous les prestataires de mariage de Tunisie. Comparez, choisissez, organisez.</p>
+      <div class="fsoc">
+        <a onclick="showToast('Instagram @zaffa.tn (démo)')" aria-label="Instagram"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a>
+        <a onclick="showToast('Facebook Zaffa (démo)')" aria-label="Facebook"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M14 9h3V5h-3a4 4 0 0 0-4 4v2H7v4h3v6h4v-6h3l1-4h-4V9a1 1 0 0 1 1-1z"/></svg></a>
+        <a onclick="showToast('TikTok @zaffa.tn (démo)')" aria-label="TikTok"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M16 3c.3 2.3 1.7 3.9 4 4.2v3c-1.5 0-2.8-.4-4-1.1V15a6 6 0 1 1-6-6c.3 0 .7 0 1 .1v3.1A3 3 0 1 0 13 15V3z"/></svg></a>
+        <a onclick="showToast('YouTube Zaffa (démo)')" aria-label="YouTube"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M11 9.5l4 2.5-4 2.5z" fill="currentColor"/></svg></a>
+      </div>
+    </div>
+    <div><h4>Prestataires</h4><a onclick="go('premium');setPlan('vendor')">Devenir partenaire</a><a onclick="go('premium');setPlan('vendor')">Espace pro</a><a onclick="go('premium');setPlan('vendor')">Tarifs</a></div>
+    <div><h4>Couples</h4><a onclick="go('discover')">Comment ça marche</a><a onclick="go('premium')">Zaffa Club</a><a onclick="go('plan')">Calculateur de budget</a></div>
+    <div><h4>Zaffa</h4><a onclick="return false">À propos</a><a onclick="return false">Contact</a><a onclick="return false">Aide</a></div>
+  </div>
+  <div class="foot-note">Prototype de démonstration · Zaffa © 2026 · Données fictives · Carte © OpenStreetMap / CARTO</div>
+</footer>
+
+<script>
+/* ICONS */
+const ICON={
+salle:`<path d="M22 80V52a28 28 0 0 1 56 0v28"/><path d="M50 20v14"/><path d="M30 40q20-9 40 0"/><path d="M30 40v9M50 34v18M70 40v9"/><circle cx="30" cy="54" r="3"/><circle cx="50" cy="56" r="3"/><circle cx="70" cy="54" r="3"/>`,
+robe:`<path d="M43 30l7-5 7 5"/><path d="M43 30l3 20h8l3-20"/><path d="M46 50L32 82h36L54 50"/><path d="M40 65h20"/>`,
+costume:`<path d="M38 32l12 12 12-12"/><path d="M50 44v36"/><path d="M44 38l-5 42M56 38l5 42"/><path d="M44 52l6 4 6-4v8l-6-4-6 4z"/><circle cx="50" cy="68" r="1.6"/>`,
+traiteur:`<path d="M22 72h56"/><path d="M30 72a20 20 0 0 1 40 0"/><path d="M50 52v-7"/><circle cx="50" cy="42" r="2.6"/><path d="M40 28c2 3-2 5 0 8M60 28c2 3-2 5 0 8"/>`,
+deco:`<path d="M50 84c0-26 0-34 0-50"/><path d="M50 62c-11-3-15-10-13-17 9 0 13 7 13 14M50 54c11-4 15-11 13-18-9 0-13 7-13 15"/><circle cx="50" cy="30" r="6"/><circle cx="50" cy="30" r="1.5"/>`,
+photo:`<rect x="25" y="42" width="50" height="32" rx="5"/><path d="M40 42l4-7h12l4 7"/><circle cx="50" cy="58" r="10"/><circle cx="50" cy="58" r="4"/><circle cx="66" cy="49" r="1.5"/>`,
+musique:`<path d="M40 34h20l-4 22q-6 6-12 0z"/><path d="M46 56l-2 18h12l-2-18M42 74h16"/><circle cx="68" cy="42" r="3"/><path d="M71 42V26"/>`,
+beaute:`<ellipse cx="48" cy="42" rx="14" ry="16"/><ellipse cx="48" cy="42" rx="8.5" ry="10.5"/><path d="M48 58v20M44 80h8"/><path d="M70 28l1.6 4 4 1.6-4 1.6L70 41l-1.6-4-4-1.6 4-1.6z"/>`,
+voiture:`<path d="M20 66h60"/><path d="M26 66c-2-12 2-16 10-16h24c8 0 12 4 14 16"/><path d="M38 50l4-9h14l4 9"/><circle cx="36" cy="68" r="5.5"/><circle cx="64" cy="68" r="5.5"/>`,
+gateau:`<rect x="36" y="38" width="28" height="12" rx="2"/><rect x="31" y="50" width="38" height="14" rx="2"/><rect x="26" y="64" width="48" height="14" rx="2"/><path d="M50 38v-8"/><circle cx="50" cy="28" r="2.5"/><path d="M24 78h52"/>`,
+bijoux:`<circle cx="50" cy="58" r="16"/><path d="M42 38h16l-8 11z"/><path d="M42 38l8-7 8 7M46 38l4 11 4-11"/><path d="M72 40l1.4 3.4 3.4 1.4-3.4 1.4L72 51l-1.4-3.4L67.2 46l3.4-1.4z"/>`,
+planner:`<rect x="32" y="30" width="36" height="50" rx="5"/><path d="M43 26h14v7H43z"/><path d="M40 46l2.5 2.5 4-5"/><path d="M50 47h11M40 58l2.5 2.5 4-5M50 59h11M40 70h21"/>`,
+honeymoon:`<path d="M80 28L20 52l22 6 6 22 10-16z"/><path d="M80 28L48 64"/>`,
+pack:`<rect x="28" y="46" width="44" height="30" rx="3"/><path d="M28 56h44"/><path d="M50 46v30"/><path d="M50 46c-7-13-19-6-12 0M50 46c7-13 19-6 12 0"/>`,
+henna:`<path d="M34 58V42a4 4 0 0 1 8 0v10M42 52V36a4 4 0 0 1 8 0v16M50 52V38a4 4 0 0 1 8 0v14M58 54V44a4 4 0 0 1 8 0v18c0 12-9 20-21 20s-21-9-21-21v-4a4 4 0 0 1 8 0v3"/><circle cx="45" cy="66" r="3.5"/>`,
+invit:`<rect x="26" y="32" width="48" height="36" rx="3"/><path d="M26 36l24 18 24-18"/><path d="M38 60h24"/>`,
+cadeaux:`<path d="M34 44h32l-3 36H37z"/><path d="M42 44v-3a8 8 0 0 1 16 0v3"/><path d="M44 56h12"/>`,
+son:`<rect x="36" y="26" width="28" height="48" rx="6"/><circle cx="50" cy="42" r="6"/><circle cx="50" cy="60" r="9"/>`,
+securite:`<path d="M50 24l22 8v17c0 16-10 25-22 29-12-4-22-13-22-29V32z"/><path d="M41 50l6 6 13-14"/>`,
+hebergement:`<path d="M22 58V42M22 58h56v10M22 68h56M50 58V46h20a8 8 0 0 1 8 8v4"/><circle cx="36" cy="50" r="4.5"/>`,
+mobilier:`<path d="M20 74L50 28l30 46M50 28v46M40 74l10-16 10 16"/>`,
+};
+const illo=id=>`<svg class="illo" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${ICON[id]}</svg>`;
+
+/* DATA */
+const GOVS=["Tunis","Ariana","Ben Arous","La Manouba","Nabeul / Hammamet","Sousse","Monastir","Mahdia","Sfax","Bizerte","Kairouan","Djerba / Médenine","Gabès","Gafsa","Le Kef","Béja"];
+const GEO={"Tunis":[36.806,10.181],"Ariana":[36.862,10.195],"Ben Arous":[36.753,10.228],"La Manouba":[36.808,10.097],"Nabeul / Hammamet":[36.42,10.68],"Sousse":[35.825,10.608],"Monastir":[35.778,10.826],"Mahdia":[35.504,11.062],"Sfax":[34.74,10.76],"Bizerte":[37.274,9.873],"Kairouan":[35.678,10.096],"Djerba / Médenine":[33.807,10.845],"Gabès":[33.881,10.098],"Gafsa":[34.425,8.784],"Le Kef":[36.182,8.714],"Béja":[36.725,9.181]};
+const CATS=[
+{id:"salle",nm:"Salles des fêtes",tier:"mvp",g1:"#6E2040",g2:"#8a2c52"},
+{id:"photo",nm:"Photo & Vidéo",tier:"mvp",g1:"#3a2356",g2:"#6a4a92"},
+{id:"traiteur",nm:"Traiteurs",tier:"mvp",g1:"#8a5a26",g2:"#b3833f"},
+{id:"deco",nm:"Décoration",tier:"mvp",g1:"#0f5350",g2:"#3a8f87"},
+{id:"musique",nm:"DJ & Animation",tier:"mvp",g1:"#974024",g2:"#c4703f"},
+{id:"robe",nm:"Robes de mariée",tier:"mvp",g1:"#9c4060",g2:"#c4738c"},
+{id:"beaute",nm:"Coiffure & Maquillage",tier:"mvp",g1:"#9c2f62",g2:"#c46a96"},
+{id:"planner",nm:"Wedding Planner",tier:"mvp",g1:"#114b48",g2:"#357f6a"},
+{id:"pack",nm:"Packages tout‑compris",tier:"feat",badge:"Tout‑compris",g1:"#6E2040",g2:"#A9802E"},
+{id:"honeymoon",nm:"Voyage de noces",tier:"feat",badge:"Lune de miel",g1:"#235e8a",g2:"#4a86b8"},
+{id:"voiture",nm:"Location voitures",tier:"p2",g1:"#243f5e",g2:"#456e96"},
+{id:"bijoux",nm:"Bijoux & Alliances",tier:"p2",g1:"#7a5e1e",g2:"#b3933c"},
+{id:"henna",nm:"Henné & Hammam",tier:"p2",g1:"#8a3a1e",g2:"#b85a34"},
+{id:"invit",nm:"Invitations & Faire‑part",tier:"p2",g1:"#7a3a5e",g2:"#a86a8c"},
+{id:"gateau",nm:"Pâtisserie & Gâteau",tier:"p2",g1:"#8a6a24",g2:"#b89540"},
+{id:"costume",nm:"Costumes hommes",tier:"p2",g1:"#2e1a2a",g2:"#4a3145"},
+{id:"cadeaux",nm:"Cadeaux invités",tier:"p2",g1:"#a04a3a",g2:"#cf7a5a"},
+{id:"son",nm:"Sonorisation & Lumière",tier:"p2",g1:"#5a2a6e",g2:"#8a5aa0"},
+{id:"securite",nm:"Sécurité & Valet",tier:"p2",g1:"#33414f",g2:"#55697d"},
+{id:"hebergement",nm:"Hôtels & Maisons d'hôtes",tier:"p2",g1:"#1f5e4a",g2:"#3a8f6e"},
+{id:"mobilier",nm:"Tentes & Mobilier",tier:"p2",g1:"#7a5a3a",g2:"#a8845a"}];
+const catById=id=>CATS.find(c=>c.id===id);
+const V=[
+{n:"Palais Yasmine",c:"salle",g:"Tunis",p:6500,r:4.9,nr:128,premium:1,resp:97,d:"Salle prestigieuse de 600 places au cœur de Tunis : lustres en cristal, climatisation et parking privé."},
+{n:"Dar El Aroussa",c:"salle",g:"Nabeul / Hammamet",p:4200,r:4.7,nr:86,premium:0,resp:88,d:"Espace en plein air avec vue sur mer à Hammamet. Jardin, piscine décorative et terrasse pour la zaffa."},
+{n:"Espace Carthage",c:"salle",g:"Ariana",p:3800,r:4.6,nr:64,premium:0,resp:82,d:"Salle moderne et lumineuse, idéale pour 250 à 400 invités, sonorisation incluse."},
+{n:"Le Royal Sfax",c:"salle",g:"Sfax",p:5200,r:4.8,nr:97,premium:1,resp:94,d:"Salle haut de gamme avec scène, loges des mariés et service voiturier."},
+{n:"Maison Leïla Couture",c:"robe",g:"Tunis",p:1800,r:4.9,nr:152,premium:1,resp:96,d:"Robes de mariée sur‑mesure et collection prêt‑à‑porter. Location et achat, retouches incluses."},
+{n:"Atelier Nour Mariage",c:"robe",g:"Sousse",p:1200,r:4.7,nr:73,premium:0,resp:85,d:"Robes occidentales et keswa traditionnelle. Essayages sur rendez‑vous."},
+{n:"Blanche Tunis",c:"robe",g:"Ariana",p:2400,r:4.8,nr:61,premium:0,resp:90,d:"Robes haute couture importées et créations exclusives, accessoires et voiles assortis."},
+{n:"Élégance Hommes",c:"costume",g:"Tunis",p:680,r:4.6,nr:54,premium:0,resp:80,d:"Costumes et smokings sur‑mesure pour le marié et ses témoins."},
+{n:"Smart Groom Sousse",c:"costume",g:"Sousse",p:520,r:4.5,nr:39,premium:0,resp:78,d:"Location de costumes premium, chaussures et accessoires."},
+{n:"Délices Royales",c:"traiteur",g:"Tunis",p:42,r:4.8,nr:140,premium:1,resp:93,d:"Cuisine tunisienne et internationale, buffets et service à table. Prix par convive."},
+{n:"Saveurs de Kairouan",c:"traiteur",g:"Kairouan",p:35,r:4.7,nr:88,premium:0,resp:84,d:"Méchoui, couscous royal et pâtisseries orientales."},
+{n:"Festin Méditerranée",c:"traiteur",g:"Sfax",p:48,r:4.9,nr:71,premium:0,resp:91,d:"Menu fusion, fruits de mer et stations live. Dégustation offerte."},
+{n:"Jasmin Déco Events",c:"deco",g:"Ariana",p:2200,r:4.9,nr:96,premium:1,resp:95,d:"Décoration florale, arches, kosha et éclairage d'ambiance."},
+{n:"Lumière & Fleurs",c:"deco",g:"Nabeul / Hammamet",p:1600,r:4.6,nr:52,premium:0,resp:83,d:"Compositions florales fraîches et scénographie de scène."},
+{n:"Studio Amine",c:"photo",g:"Tunis",p:1900,r:4.9,nr:188,premium:1,resp:98,d:"Reportage photo + vidéo cinématique, drone et album premium."},
+{n:"Memora Films",c:"photo",g:"Sousse",p:1500,r:4.8,nr:104,premium:0,resp:89,d:"Films de mariage façon cinéma, teaser le jour J et galerie en ligne."},
+{n:"Zaffa Andalouse",c:"musique",g:"Tunis",p:1400,r:4.8,nr:77,premium:1,resp:92,d:"Troupe de zaffa traditionnelle : bendir, mezoued et cortège d'entrée."},
+{n:"DJ Skander",c:"musique",g:"Monastir",p:900,r:4.7,nr:61,premium:0,resp:86,d:"DJ et sonorisation complète, jeux de lumière et animation."},
+{n:"Glamour Studio",c:"beaute",g:"Tunis",p:450,r:4.9,nr:130,premium:1,resp:96,d:"Coiffure et maquillage mariée, essai inclus. Forfait henné disponible."},
+{n:"Salon Rim & Co",c:"beaute",g:"Sfax",p:320,r:4.6,nr:48,premium:0,resp:81,d:"Mise en beauté de la mariée et des proches, longue tenue."},
+{n:"Prestige Cars",c:"voiture",g:"Tunis",p:350,r:4.7,nr:42,premium:0,resp:87,d:"Voitures de luxe avec chauffeur pour le cortège, décoration florale."},
+{n:"Royal Wheels",c:"voiture",g:"Sousse",p:280,r:4.5,nr:29,premium:0,resp:79,d:"Location de voitures haut de gamme, demi‑journée ou journée."},
+{n:"Pâtisserie Mille & Une",c:"gateau",g:"Ariana",p:600,r:4.9,nr:84,premium:1,resp:94,d:"Pièces montées, wedding cakes et tables de mignardises."},
+{n:"Maison du Gâteau",c:"gateau",g:"Bizerte",p:420,r:4.6,nr:37,premium:0,resp:82,d:"Gâteaux personnalisés et buffet sucré. Dégustation sur rendez‑vous."},
+{n:"Or & Éclat",c:"bijoux",g:"Tunis",p:1100,r:4.8,nr:66,premium:1,resp:90,d:"Alliances en or 18 carats, mech'mouma et parures. Gravure offerte."},
+{n:"Joaillerie El Andalous",c:"bijoux",g:"Sfax",p:1300,r:4.7,nr:51,premium:0,resp:85,d:"Bijoux traditionnels tunisiens et alliances modernes."},
+{n:"Perfect Day Planner",c:"planner",g:"Tunis",p:2500,r:4.9,nr:73,premium:1,resp:99,d:"Organisation clé en main de A à Z : coordination, planning et jour J sans stress."},
+{n:"Sayidaty Events",c:"planner",g:"Nabeul / Hammamet",p:1800,r:4.7,nr:44,premium:0,resp:88,d:"Wedding planning partiel ou complet, gestion du budget et du déroulé."},
+{n:"Évasion Lune de Miel",c:"honeymoon",g:"Tunis",p:3500,r:4.9,nr:64,premium:1,resp:95,d:"Voyages de noces sur‑mesure : Maldives, Zanzibar, Istanbul, Dubaï. Vols, hôtels 5★ et transferts inclus."},
+{n:"Carthage Travel",c:"honeymoon",g:"Sousse",p:2200,r:4.7,nr:48,premium:0,resp:88,d:"Séjours lune de miel et formules tout compris. Conseils destinations selon votre budget."},
+{n:"Horizon Voyages",c:"honeymoon",g:"Sfax",p:2800,r:4.8,nr:39,premium:0,resp:90,d:"Spécialiste des escapades romantiques : Santorin, Paris, Bali. Assistance 7j/7."},
+{n:"Pack Sérénité",c:"pack",g:"Tunis",p:18000,r:4.9,nr:52,premium:1,resp:97,d:"Salle + traiteur (300 pers.) + décoration + DJ. Un seul interlocuteur, un seul prix, zéro stress."},
+{n:"Pack Prestige",c:"pack",g:"Sousse",p:28000,r:4.8,nr:31,premium:1,resp:94,d:"Salle premium + traiteur gastronomique + déco florale + photo/vidéo + zaffa. L'expérience complète."},
+{n:"Pack Essentiel",c:"pack",g:"Sfax",p:12000,r:4.7,nr:27,premium:0,resp:89,d:"Salle + traiteur + sonorisation pour un mariage réussi à budget maîtrisé."},
+];
+V.forEach((v,i)=>{const b=GEO[v.g]||[35.5,10];v.lat=b[0]+((i*73%100)/100-0.5)*0.06;v.lng=b[1]+((i*131%100)/100-0.5)*0.06});
+const ALLOC=[{id:"salle",pct:.24},{id:"traiteur",pct:.20},{id:"robe",pct:.08},{id:"costume",pct:.04},{id:"deco",pct:.09},{id:"photo",pct:.10},{id:"musique",pct:.07},{id:"beaute",pct:.05},{id:"gateau",pct:.03},{id:"voiture",pct:.03},{id:"bijoux",pct:.05},{id:"planner",pct:.02}];
+const spent={};
+const CHECK=["Fixer la date du mariage","Définir le budget global","Réserver la salle des fêtes","Choisir le traiteur","Robe de mariée","Costume du marié","Réserver photographe & vidéaste","Décoration & fleurs","Musique / Zaffa / DJ","Coiffure & maquillage","Liste des invités","Faire‑part & invitations","Voiture du cortège","Soirée de henné","Alliances & bijoux"];
+const checkState=CHECK.map(()=>false);
+const REVIEWS=[{n:"Ines B.",t:"Une équipe à l'écoute, tout était parfait le jour J. Je recommande à 100 % !"},{n:"Mohamed K.",t:"Très professionnels et ponctuels. Rapport qualité‑prix excellent."},{n:"Sarra T.",t:"On a adoré ! Le résultat a dépassé nos attentes, merci infiniment."}];
+
+/* STATE */
+let activeCat=null,userLoc=null,mode='list',map=null,markerLayer=null;
+let calVendor=null,calMonth=null,calSel='',calTime='',remMethod='sms',remContact='',payMethod='';
+const appts=[];
+let currentUser=null,authMode='login',authRole='couple';
+let pendingBooking=null,pendingFav=null;
+const favs=new Set();
+const fmt=n=>n.toLocaleString('fr-FR');
+const grad=c=>{const x=catById(c);return `linear-gradient(140deg,${x.g1},${x.g2})`};
+const priceLabel=v=>v.c==="traiteur"?`<b>${fmt(v.p)}<span> DT/pers.</span></b>`:`<b>${fmt(v.p)}<span> DT</span></b>`;
+const priceSub=v=>v.c==="traiteur"?"Par convive":"À partir de";
+function distKm(v){if(!userLoc)return null;const R=6371,dLat=(v.lat-userLoc.lat)*Math.PI/180,dLng=(v.lng-userLoc.lng)*Math.PI/180,a=Math.sin(dLat/2)**2+Math.cos(userLoc.lat*Math.PI/180)*Math.cos(v.lat*Math.PI/180)*Math.sin(dLng/2)**2;return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a))}
+function smartScore(v){let s=(v.r-4)*50+Math.log10(v.nr+1)*10+(v.resp-80)*0.4;if(v.premium)s+=18;if(userLoc){const d=distKm(v);s+=Math.max(0,22-d/2.5)}return s}
+
+/* INIT */
+function initGeo(){document.getElementById('geo').innerHTML=`<option value="">Toute la Tunisie</option>`+GOVS.map(g=>`<option>${g}</option>`).join('')}
+function hexA(hex,a){const n=parseInt(hex.slice(1),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`}
+function catCount(id){return V.filter(v=>v.c===id).length}
+function tile(c){
+  const cnt=catCount(c.id);
+  const style=`--cat:${c.g1};--cat-soft:${hexA(c.g1,.12)};--cat-grad:linear-gradient(140deg,${c.g1},${c.g2})`;
+  const label=cnt>0?`${cnt} prestataire${cnt>1?'s':''}`:'Bientôt';
+  const cls=`cat ${c.tier==='feat'?'feat':''} ${c.tier==='p2'?'p2':''}`;
+  return `<button class="${cls.trim()}" data-c="${c.id}" style="${style}" onclick="pickCat('${c.id}')" aria-label="${c.nm}">${c.badge?`<span class="ftag">${c.badge}</span>`:''}<span class="med"><span class="ic">${illo(c.id)}</span></span><span class="nm">${c.nm}</span><span class="cnt">${label}</span></button>`;
+}
+function initCats(){
+  document.getElementById('cats').innerHTML=CATS.filter(c=>c.tier==='mvp'||c.tier==='feat').map(tile).join('');
+  document.getElementById('cats2').innerHTML=CATS.filter(c=>c.tier==='p2').map(tile).join('');
+}
+function initPetals(){let h='';for(let i=0;i<14;i++){const l=Math.random()*100,d=8+Math.random()*9,del=Math.random()*9,s=8+Math.random()*10;h+=`<span class="petal" style="left:${l}%;font-size:${s}px;animation-duration:${d}s;animation-delay:${del}s">✦</span>`}document.getElementById('petals').innerHTML=h}
+
+/* LOCATION */
+function setLocLabel(t){document.getElementById('locLbl').textContent=t;document.getElementById('locBtn').classList.add('active')}
+function applyLoc(lat,lng,label){userLoc={lat,lng};setLocLabel(label||'Autour de vous');document.getElementById('sort').value='near';render();if(mode==='map'&&map){map.setView([lat,lng],11)}}
+function useLocation(){
+  go('discover');
+  if(navigator.geolocation){
+    document.getElementById('locLbl').textContent='Localisation…';
+    navigator.geolocation.getCurrentPosition(
+      p=>applyLoc(p.coords.latitude,p.coords.longitude,'Autour de vous'),
+      ()=>fallbackLoc(),{timeout:8000});
+  }else fallbackLoc();
+}
+function fallbackLoc(){const g=document.getElementById('geo').value||'Tunis';const b=GEO[g]||GEO['Tunis'];applyLoc(b[0],b[1],g)}
+
+/* DISCOVER */
+function toggleCat(id){activeCat=activeCat===id?null:id;render()}
+function pickCat(id){activeCat=id;render();const t=document.getElementById('resTitle');if(t)t.scrollIntoView({behavior:'smooth',block:'start'})}
+function onSort(){if(document.getElementById('sort').value==='near'&&!userLoc){useLocation();return}render()}
+function clearFilters(){activeCat=null;document.getElementById('q').value='';document.getElementById('geo').value='';document.getElementById('budget').value=20000;document.getElementById('sort').value='rec';render()}
+function getFiltered(){
+  const q=document.getElementById('q').value.trim().toLowerCase(),geo=document.getElementById('geo').value,bud=+document.getElementById('budget').value,sort=document.getElementById('sort').value;
+  const ad=document.getElementById('availDate').value;
+  let list=V.filter(v=>{if(activeCat&&v.c!==activeCat)return false;if(geo&&v.g!==geo)return false;if(v.p>bud)return false;if(ad&&isBooked(V.indexOf(v),ad))return false;if(q&&!(v.n.toLowerCase().includes(q)||catById(v.c).nm.toLowerCase().includes(q)||v.g.toLowerCase().includes(q)))return false;return true});
+  if(sort==='rate')list.sort((a,b)=>b.r-a.r||b.nr-a.nr);
+  else if(sort==='lo')list.sort((a,b)=>a.p-b.p);
+  else if(sort==='hi')list.sort((a,b)=>b.p-a.p);
+  else if(sort==='near'&&userLoc)list.sort((a,b)=>distKm(a)-distKm(b));
+  else list.sort((a,b)=>smartScore(b)-smartScore(a));
+  return list;
+}
+function vcardHTML(v){
+  const i=V.indexOf(v),fav=favs.has(i),d=distKm(v);
+  return `<article class="vcard ${v.premium?'premium':''}">
+    <div class="vphoto"><div class="bg" style="background:${grad(v.c)}"></div><div class="pat"></div><div class="vgrad"></div><div class="art">${illo(v.c)}</div>
+      <span class="tag">${catById(v.c).nm}</span>
+      ${v.premium?`<span class="spons">✦ Coup de cœur</span>`:''}
+      <button class="heart ${fav?'on':''}" onclick="toggleFav(${i},event)" aria-label="Favori"><svg width="17" height="17" viewBox="0 0 24 24" fill="${fav?'currentColor':'none'}" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 1 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg></button>
+    </div>
+    <div class="vbody"><h3>${v.n}</h3>
+      <div class="vmeta"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>${v.g}${d!=null?` · <span class="dist">à ${d<10?d.toFixed(1):Math.round(d)} km</span>`:''}${availTag()}</div>
+      <div class="stars"><span class="s">★</span> ${v.r.toFixed(1)} <span style="color:var(--muted);font-weight:500">· ${v.nr} avis</span></div>
+      <div class="vfoot"><div class="price"><small>${priceSub(v)}</small>${priceLabel(v)}</div><button class="mini" onclick="openVendor(${i})">Voir le profil →</button></div>
+    </div></article>`;
+}
+function render(){
+  document.getElementById('budgetVal').textContent=fmt(+document.getElementById('budget').value)+" DT";
+  document.getElementById('stat-v').textContent=V.length+"+";
+  document.querySelectorAll('.cat').forEach(el=>el.classList.toggle('on',el.dataset.c===activeCat));
+  const list=getFiltered(),grid=document.getElementById('grid');
+  document.getElementById('resTitle').textContent=activeCat?catById(activeCat).nm:(userLoc&&document.getElementById('sort').value==='near'?'Prestataires près de vous':'Tous les prestataires');
+  document.getElementById('resCount').textContent=`${list.length} résultat${list.length>1?'s':''}`;
+  const soon=activeCat&&catCount(activeCat)===0;
+  const emptyMsg=soon?`<div class="empty" style="grid-column:1/-1"><svg class="e-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg><p><b>${catById(activeCat).nm}</b> arrive bientôt sur Zaffa.<br>Cette catégorie fait partie de la phase 2.</p></div>`:`<div class="empty" style="grid-column:1/-1"><svg class="e-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="m21 21-4-4"/></svg><p>Aucun prestataire ne correspond à ces filtres.</p></div>`;
+  grid.innerHTML=list.length?list.map(vcardHTML).join(''):emptyMsg;
+  const dot=document.getElementById('favDot');if(favs.size){dot.style.display='grid';dot.textContent=favs.size}else dot.style.display='none';
+  if(mode==='map')renderMap(list);
+  observeReveal();
+}
+
+/* MAP */
+function setMode(m){
+  mode=m;
+  document.getElementById('tg-list').classList.toggle('on',m==='list');
+  document.getElementById('tg-map').classList.toggle('on',m==='map');
+  document.getElementById('grid').style.display=m==='list'?'grid':'none';
+  document.getElementById('mapWrap').style.display=m==='map'?'block':'none';
+  if(m==='map'){initMap();setTimeout(()=>{map.invalidateSize();render()},80)}
+}
+function initMap(){
+  if(map)return;
+  map=L.map('map',{scrollWheelZoom:false}).setView([35.6,10.0],6.4);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap, © CARTO',subdomains:'abcd',maxZoom:19}).addTo(map);
+  markerLayer=L.layerGroup().addTo(map);
+}
+function renderMap(list){
+  if(!map)return;markerLayer.clearLayers();
+  const bounds=[];
+  if(userLoc){const um=L.marker([userLoc.lat,userLoc.lng],{icon:L.divIcon({className:'',html:'<div class="uloc"></div>',iconSize:[16,16],iconAnchor:[8,8]})}).addTo(markerLayer);um.bindPopup('<b>Vous êtes ici</b>');bounds.push([userLoc.lat,userLoc.lng])}
+  list.forEach(v=>{const i=V.indexOf(v),col=catById(v.c).g1,d=distKm(v);
+    const html=`<div class="pin ${v.premium?'pp':''}" style="--pc:${col}"><span>${v.premium?'★':''}</span></div>`;
+    const mk=L.marker([v.lat,v.lng],{icon:L.divIcon({className:'',html,iconSize:[26,32],iconAnchor:[13,32]})}).addTo(markerLayer);
+    mk.bindPopup(`<div class="pop-mini"><b>${v.n}</b><div class="pm">${catById(v.c).nm} · ★ ${v.r.toFixed(1)}${d!=null?` · à ${d<10?d.toFixed(1):Math.round(d)} km`:''}</div><button onclick="openVendor(${i})">Voir le profil</button></div>`);
+    bounds.push([v.lat,v.lng]);
+  });
+  if(bounds.length>1)map.fitBounds(bounds,{padding:[40,40],maxZoom:12});
+}
+
+/* FAV */
+function toggleFav(i,e){if(!currentUser){if(e)e.stopPropagation();pendingFav=i;showToast('Connectez‑vous pour enregistrer vos favoris');openAuth('signup');return}if(e){e.stopPropagation();const h=e.currentTarget;h.classList.remove('pop');void h.offsetWidth;h.classList.add('pop')}favs.has(i)?favs.delete(i):favs.add(i);render();renderFav()}
+function renderFav(){const g=document.getElementById('favGrid'),arr=[...favs];document.getElementById('favCount').textContent=`${arr.length} enregistré${arr.length>1?'s':''}`;g.innerHTML=arr.length?arr.map(i=>vcardHTML(V[i])).join(''):`<div class="empty" style="grid-column:1/-1"><svg class="e-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 1 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg><p>Aucun favori pour l'instant.</p></div>`}
+
+/* MODAL */
+function openVendor(i){
+  const v=V[i],fav=favs.has(i),d=distKm(v);
+  const SVC={salle:[["Location de la salle (soirée)",v.p+" DT"],["Pack sonorisation & éclairage","800 DT"],["Service voiturier","350 DT"]],robe:[["Location robe + retouches",v.p+" DT"],["Achat sur‑mesure",(v.p*1.8|0)+" DT"],["Accessoires & voile","250 DT"]],costume:[["Location costume complet",v.p+" DT"],["Costume sur‑mesure",(v.p*1.6|0)+" DT"],["Pack témoins (x3)",(v.p*2.5|0)+" DT"]],traiteur:[["Menu / convive",v.p+" DT"],["Buffet sucré","12 DT/pers."],["Stations live","sur devis"]],deco:[["Décoration complète",v.p+" DT"],["Kosha & arche florale","900 DT"],["Éclairage d'ambiance","600 DT"]],photo:[["Reportage photo + vidéo",v.p+" DT"],["Captation drone","400 DT"],["Album premium","350 DT"]],musique:[["Prestation soirée",v.p+" DT"],["Zaffa d'entrée","500 DT"],["Heure supplémentaire","250 DT"]],beaute:[["Coiffure + maquillage mariée",v.p+" DT"],["Essai préalable","120 DT"],["Forfait proches (x2)",(v.p*1.4|0)+" DT"]],voiture:[["Demi‑journée + chauffeur",v.p+" DT"],["Journée complète",(v.p*1.7|0)+" DT"],["Décoration florale","90 DT"]],gateau:[["Wedding cake 3 étages",v.p+" DT"],["Table de mignardises","380 DT"],["Dégustation","Offerte"]],bijoux:[["Paire d'alliances or 18k",v.p+" DT"],["Parure de mariée","800 DT"],["Gravure","Offerte"]],planner:[["Organisation clé en main",v.p+" DT"],["Coordination jour J","900 DT"],["Planning + budget","inclus"]],honeymoon:[["Forfait lune de miel (2 pers.)",v.p+" DT"],["Surclassement hôtel 5★","sur devis"],["Assurance voyage","120 DT"]],pack:[["Formule complète",v.p+" DT"],["Invité supplémentaire","45 DT/pers."],["Option open‑bar","sur devis"]]};
+  const svcs=SVC[v.c]||[["Prestation sur devis",v.p+" DT"],["Acompte à la réservation","30 %"],["Conditions flexibles","incluses"]];
+  document.getElementById('modal').innerHTML=`
+    <div class="m-hero" style="background:${grad(v.c)}"><div class="pat"></div><div class="art">${illo(v.c)}</div><button class="m-close" onclick="closeModal()">✕</button></div>
+    <div class="m-body">
+      <div class="m-top"><div><div class="eyebrow">${catById(v.c).nm}</div><h2>${v.n}</h2><div class="stars"><span class="s">★</span> ${v.r.toFixed(1)} · ${v.nr} avis · 📍 ${v.g}${d!=null?` · <span class="dist">à ${d<10?d.toFixed(1):Math.round(d)} km</span>`:''}</div></div>
+        <button class="btn ${fav?'btn-wine':'btn-line'}" onclick="toggleFav(${i});openVendor(${i})">${fav?'♥ Enregistré':'♡ Enregistrer'}</button></div>
+      <div class="m-tags"><span class="chip t">✓ Prestataire vérifié</span>${v.premium?'<span class="chip g">★ Coup de cœur</span>':''}<span class="chip">Devis gratuit</span><span class="chip">Disponible 2026</span></div>
+      <div class="trust"><div>⚡ <b>Répond en ~${v.resp>92?'1h':'3h'}</b></div><div>✓ <b>${v.resp}%</b> de réponses</div><div>🗓️ <b>Agenda à jour</b></div></div>
+      <div class="share"><button onclick="shareVendor('WhatsApp')">🟢 WhatsApp</button><button onclick="shareVendor('Facebook')">📘 Facebook</button><button onclick="shareVendor('Instagram')">📸 Instagram</button><button onclick="shareVendor('lien')">🔗 Copier le lien</button></div>
+      <p class="m-desc" style="margin-top:12px">${v.d}</p>
+      <div class="m-sub">Services & tarifs</div>${svcs.map(s=>`<div class="svc"><span>${s[0]}</span><b>${s[1]}</b></div>`).join('')}
+      <div class="m-sub">Disponibilités & réservation</div><div id="bookBox"></div>
+      <div class="m-sub">Avis récents</div>${REVIEWS.map(rv=>`<div class="rev"><div class="av">${rv.n[0]}</div><div><div class="rn">${rv.n} <span style="color:var(--gold)">★★★★★</span></div><div class="rt">${rv.t}</div></div></div>`).join('')}
+      <div class="m-cta"><button class="btn btn-wine" onclick="showLead()">Demander un devis gratuit</button><button class="btn btn-line" onclick="alert('Messagerie disponible dans la version complète 😊')">Message</button></div>
+      <div class="leadform" id="leadform"><div class="m-sub" style="margin-top:0">Votre demande de devis</div><div class="field"><label>Votre nom</label><input id="lf-name" placeholder="Nom et prénom"></div><div class="field"><label>Date du mariage</label><input id="lf-date" type="date"></div><div class="field"><label>Nombre d'invités</label><input id="lf-guests" type="number" placeholder="ex : 300"></div><div class="field"><label>Message</label><textarea id="lf-msg" rows="3" placeholder="Décrivez vos besoins…"></textarea></div><button class="btn btn-wine" style="width:100%;justify-content:center" onclick="sendLead()">Envoyer ma demande</button></div>
+      <div class="lead-sent" id="leadSent"><svg class="big" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 7l9 6 9-6"/><rect x="3" y="5" width="18" height="14" rx="2"/></svg><h3>Demande envoyée !</h3><p class="m-desc" style="margin:0">Le prestataire vous répondra très vite avec un devis personnalisé.</p></div>
+    </div>`;
+  document.getElementById('overlay').classList.add('show');document.body.style.overflow='hidden';
+  calVendor=i;calMonth=firstOfMonth(new Date());calSel='';calTime='';remMethod='sms';remContact='';payMethod='';renderBook();
+}
+function closeModal(){document.getElementById('overlay').classList.remove('show');document.body.style.overflow=''}
+function showLead(){const f=document.getElementById('leadform');f.classList.add('show');f.scrollIntoView({behavior:'smooth',block:'center'})}
+function sendLead(){const n=document.getElementById('lf-name');if(!n.value.trim()){n.focus();n.style.borderColor='#bd463c';return}document.getElementById('leadform').classList.remove('show');document.getElementById('leadSent').classList.add('show')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();closeAuth();closeAcct()}});
+
+/* PRICING */
+const tick='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12l4 4 10-11"/></svg>';
+const PLANS={
+couple:[
+{n:"Gratuit",pp:"0 DT",pd:"Pour découvrir et organiser l'essentiel.",feat:[[1,"Recherche & carte des prestataires"],[1,"Favoris & comparaison"],[1,"Budget, check‑list & compte à rebours"],[1,"3 demandes de devis / mois"],[0,"Conciergerie dédiée"],[0,"Remises partenaires exclusives"]],cta:"Commencer",hot:0},
+{n:"Zaffa Club",pp:"49 DT",sub:"/ mariage",pd:"L'accompagnement complet jusqu'au jour J.",feat:[[1,"Tout le plan Gratuit"],[1,"Demandes de devis illimitées"],[1,"Conciergerie & coordination"],[1,"Remises exclusives (-5 à -15%)"],[1,"Site web de mariage + RSVP"],[1,"Invitations digitales & cagnotte cadeaux"]],cta:"Rejoindre le Club",hot:1},
+{n:"Concierge VIP",pp:"299 DT",sub:"/ mariage",pd:"Un planificateur humain rien que pour vous.",feat:[[1,"Tout le Zaffa Club"],[1,"Wedding planner personnel"],[1,"Négociation des devis à votre place"],[1,"Sélection de prestataires sur‑mesure"],[1,"Gestion du planning jour J"],[1,"Support prioritaire 7j/7"]],cta:"Demander un appel",hot:0},
+],
+vendor:[
+{n:"Gratuit",pp:"0 DT",pd:"Soyez visible et recevez vos premiers contacts.",feat:[[1,"Profil & 1 photo"],[1,"Apparition dans la recherche"],[1,"3 demandes de devis / mois"],[0,"Badge vérifié"],[0,"Statistiques & agenda"],[0,"Mise en avant"]],cta:"Créer mon profil",hot:0},
+{n:"Pro",pp:"79 DT",sub:"/ mois",pd:"Pour les prestataires qui veulent grandir.",feat:[[1,"Profil complet + 20 photos & vidéos"],[1,"Badge « Vérifié »"],[1,"Demandes de devis illimitées"],[1,"Statistiques & agenda de disponibilité"],[1,"Messagerie + WhatsApp"],[0,"Mise en avant « Coup de cœur »"]],cta:"Passer au Pro",hot:1},
+{n:"Premium",pp:"199 DT",sub:"/ mois",pd:"Visibilité maximale, en tête des résultats.",feat:[[1,"Tout le plan Pro"],[1,"Badge « Coup de cœur » doré"],[1,"En tête de catégorie & recherche"],[1,"Mise en avant sur la page d'accueil"],[1,"Galerie illimitée + vidéo de présentation"],[1,"Accompagnement commercial dédié"]],cta:"Passer au Premium",hot:0},
+],
+};
+const ADDONS=[
+{b:"Boost 7 jours",p:"39 DT",d:"Remontez en tête de votre catégorie pendant une semaine."},
+{b:"Spotlight accueil",p:"89 DT",d:"Votre établissement à la une de la page d'accueil pendant 7 jours."},
+{b:"Vérification express",p:"49 DT",d:"Badge « Vérifié » sous 48h après contrôle de vos documents."},
+];
+function setPlan(side){
+  document.getElementById('pt-couple').classList.toggle('on',side==='couple');
+  document.getElementById('pt-vendor').classList.toggle('on',side==='vendor');
+  document.getElementById('planArea').innerHTML='<div class="plans">'+PLANS[side].map(p=>`
+    <div class="plan ${p.hot?'hot':''}">${p.hot?'<span class="ribbon">★ Le plus choisi</span>':''}
+      <div class="pn">${p.n}</div><div class="pp">${p.pp}${p.sub?`<span> ${p.sub}</span>`:''}</div><div class="pd">${p.pd}</div>
+      <ul>${p.feat.map(f=>`<li class="${f[0]?'':'off'}">${tick}<span>${f[1]}</span></li>`).join('')}</ul>
+      <button class="btn ${p.hot?'btn-gold':'btn-line'}" onclick="alert('Inscription disponible dans la version complète 😊')">${p.cta}</button>
+    </div>`).join('')+'</div>';
+  document.getElementById('addonArea').innerHTML = side==='vendor'
+    ? '<div class="m-sub" style="max-width:1200px;margin:34px auto 12px">Options à la carte</div><div class="addons">'+ADDONS.map(a=>`<div class="addon"><b>${a.b}</b><p>${a.d}</p><div class="ap">${a.p}</div></div>`).join('')+'</div>'
+    : '';
+}
+
+/* PLAN VIEW */
+function updateCountdown(){const d=document.getElementById('wdate').value;if(!d){document.getElementById('countWrap').style.display='none';return}const days=Math.max(0,Math.ceil((new Date(d)-new Date())/86400000));document.getElementById('countWrap').style.display='flex';document.getElementById('cd-d').textContent=days;document.getElementById('cd-w').textContent=Math.floor(days/7);document.getElementById('cd-m').textContent=Math.floor(days/30)}
+function renderBudget(){const tot=+document.getElementById('totBudget').value||0;document.getElementById('budgetRows').innerHTML=ALLOC.map(a=>{const c=catById(a.id),sug=Math.round(tot*a.pct),sp=spent[a.id]??'';return `<div class="bud-row"><div class="nm"><span class="bic">${illo(a.id)}</span>${c.nm}</div><div class="sug">conseillé&nbsp;${fmt(sug)} DT</div><input type="number" placeholder="0" value="${sp}" oninput="setSpent('${a.id}',this.value)"></div>`}).join('');recalcBudget(tot)}
+function setSpent(id,val){spent[id]=val;recalcBudget(+document.getElementById('totBudget').value||0)}
+function recalcBudget(tot){let s=0;ALLOC.forEach(a=>s+=(+spent[a.id]||0));document.getElementById('spentTot').textContent=fmt(s)+" DT";const rem=tot-s;document.getElementById('remTot').textContent=fmt(rem)+" DT";document.getElementById('remBlock').className=(rem>=0?'rem-ok':'rem-bad')}
+function renderChecklist(){document.getElementById('checklist').innerHTML=CHECK.map((c,i)=>`<div class="check ${checkState[i]?'done':''}" onclick="toggleCheck(${i})" role="checkbox" aria-checked="${checkState[i]}" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleCheck(${i})}"><span class="box">${checkState[i]?'✓':''}</span><span class="lb">${c}</span></div>`).join('');const done=checkState.filter(Boolean).length;document.getElementById('progBar').style.width=(done/CHECK.length*100)+'%';document.getElementById('progLbl').textContent=`${done} / ${CHECK.length} tâches terminées`}
+function toggleCheck(i){checkState[i]=!checkState[i];renderChecklist()}
+
+/* NAV */
+function go(view){['discover','fav','plan','premium','rdv'].forEach(v=>{document.getElementById('view-'+v).classList.toggle('on',v===view);document.getElementById('nav-'+v)?.classList.toggle('on',v===view)});window.scrollTo({top:0});if(view==='fav')renderFav();if(view==='plan'){renderBudget();renderChecklist()}if(view==='premium')setPlan('couple');if(view==='rdv')renderRdv();setGates();observeReveal()}
+
+/* REVEAL */
+let io;
+function observeReveal(){if(!io)io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});document.querySelectorAll('.reveal:not(.in)').forEach(el=>io.observe(el));document.querySelectorAll('.grid .vcard:not(.reveal)').forEach((el,k)=>{el.classList.add('reveal');el.style.transitionDelay=(k%3)*0.06+'s';io.observe(el)})}
+
+/* ===== BOOKING / CALENDAR / REMINDERS ===== */
+function firstOfMonth(d){return new Date(d.getFullYear(),d.getMonth(),1)}
+function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function seedRand(n){const x=Math.sin(n)*10000;return x-Math.floor(x)}
+function isBooked(vi,dstr){const d=new Date(dstr);d.setHours(0,0,0,0);const t=new Date();t.setHours(0,0,0,0);if(d<t)return true;const k=(vi+1)*7919+d.getFullYear()*372+d.getMonth()*31+d.getDate();return seedRand(k)<0.28}
+function depositOf(v){return v.c==='traiteur'?500:Math.max(200,Math.round(v.p*0.3))}
+function availTag(){const ad=document.getElementById('availDate').value;return ad?` · <span style="color:var(--ok);font-weight:700">Libre le ${new Date(ad).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'})}</span>`:''}
+function payIcon(p){return {'Flouci':'💳','D17':'📱','e‑Dinar':'🏛️','Carte bancaire':'💳'}[p]||'💳'}
+function renderBook(){
+  const box=document.getElementById('bookBox');if(!box||calVendor==null)return;
+  const i=calVendor,v=V[i],first=calMonth,y=first.getFullYear(),m=first.getMonth();
+  const monthName=first.toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
+  const startDow=(new Date(y,m,1).getDay()+6)%7,days=new Date(y,m+1,0).getDate(),minMonth=firstOfMonth(new Date());
+  let cells='';['L','M','M','J','V','S','D'].forEach(d=>cells+=`<div class="dow">${d}</div>`);
+  for(let k=0;k<startDow;k++)cells+='<div class="day off"></div>';
+  const today=new Date();today.setHours(0,0,0,0);
+  for(let dn=1;dn<=days;dn++){const dd=new Date(y,m,dn),ds=ymd(dd);let cls='day',clk='';
+    if(dd<today)cls+=' past';else if(isBooked(i,ds))cls+=' bk';else{cls+=' av'+(calSel===ds?' sel':'');clk=`onclick="pickDay('${ds}')"`}
+    cells+=`<div class="${cls}" ${clk}>${dn}</div>`;}
+  const slots=['10:00','11:30','14:00','16:00','18:00'],dep=depositOf(v);
+  box.innerHTML=`<div class="bk">
+    <div class="cal"><div class="cal-h"><button ${first<=minMonth?'disabled style="opacity:.3"':''} onclick="calNav(-1)">‹</button><b style="text-transform:capitalize">${monthName}</b><button onclick="calNav(1)">›</button></div>
+      <div class="cal-grid">${cells}</div>
+      <div class="cal-legend"><span><i style="background:#e9f5f1"></i>Disponible</span><span><i style="background:#faf0ee"></i>Réservé</span></div></div>
+    <div class="bk-side">
+      <p class="lbl">${calSel?('Créneaux le '+new Date(calSel).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})):'Choisissez une date disponible'}</p>
+      <div class="slots">${calSel?slots.map(s=>`<button class="slot ${calTime===s?'on':''}" onclick="pickSlot('${s}')">${s}</button>`).join(''):'<span style="color:var(--muted);font-size:13px">—</span>'}</div>
+      <p class="lbl" style="margin-top:14px">Me rappeler par</p>
+      <div class="rem"><button class="${remMethod==='sms'?'on':''}" onclick="setRem('sms')">📲 SMS</button><button class="${remMethod==='email'?'on':''}" onclick="setRem('email')">✉️ E‑mail</button></div>
+      <input id="bk-contact" value="${remContact||''}" oninput="remContact=this.value" placeholder="${remMethod==='sms'?'Téléphone (ex : 22 333 444)':'Votre e‑mail'}" style="width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--cream)">
+      <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
+        <button class="btn btn-line" style="flex:1;justify-content:center" onclick="book('visite')">Prendre RDV (visite)</button>
+        <button class="btn btn-wine" style="flex:1;justify-content:center" onclick="togglePay()">Réserver · ${fmt(dep)} DT</button></div>
+      <div class="pay" id="payBox">
+        <div class="dep"><span>Acompte à régler<br><small style="color:var(--muted)">30 % · solde le jour J</small></span><b>${fmt(dep)} DT</b></div>
+        <div class="pm">${['Flouci','D17','e‑Dinar','Carte bancaire'].map(p=>`<button class="pmb ${payMethod===p?'on':''}" onclick="setPay('${p}')">${payIcon(p)} ${p}</button>`).join('')}</div>
+        <div class="protect">🛡️ Acompte sécurisé — remboursé si le prestataire annule.</div>
+        <button class="btn btn-wine" style="width:100%;justify-content:center;margin-top:10px" onclick="book('reservation')">Payer l'acompte & réserver</button>
+        <div class="demo-note">Démo — aucun paiement réel n'est effectué.</div></div>
+    </div></div>`;
+}
+function pickDay(ds){calSel=ds;calTime='';renderBook()}
+function pickSlot(s){calTime=s;renderBook()}
+function setRem(m){remMethod=m;renderBook()}
+function calNav(dir){const d=new Date(calMonth);d.setMonth(d.getMonth()+dir);if(d<firstOfMonth(new Date()))return;calMonth=d;renderBook()}
+function togglePay(){if(!calSel||!calTime){showToast("Choisissez d'abord une date et un créneau");return}document.getElementById('payBox').classList.add('show');document.getElementById('payBox').scrollIntoView({behavior:'smooth',block:'nearest'})}
+function setPay(p){payMethod=p;document.querySelectorAll('#payBox .pmb').forEach(b=>b.classList.toggle('on',b.textContent.trim().endsWith(p)))}
+function book(type){
+  if(!calSel||!calTime){showToast('Choisissez une date et un créneau');return}
+  if(type==='reservation'&&!payMethod){showToast('Choisissez un moyen de paiement');return}
+  if(!currentUser){pendingBooking={vi:calVendor,date:calSel,time:calTime,type,pay:type==='reservation'?payMethod:null};closeModal();showToast('Connectez‑vous pour confirmer votre '+(type==='reservation'?'réservation':'rendez‑vous'),4200);openAuth('signup');return}
+  const c=(document.getElementById('bk-contact').value||'').trim();
+  if(!c){document.getElementById('bk-contact').focus();showToast('Indiquez votre '+(remMethod==='sms'?'téléphone':'e‑mail'));return}
+  const v=V[calVendor];
+  appts.push({vi:calVendor,date:calSel,time:calTime,type,remind:remMethod,contact:c,pay:type==='reservation'?payMethod:null,dep:type==='reservation'?depositOf(v):0});
+  updateRdvDot();closeModal();
+  showToast(type==='reservation'?`Réservation confirmée chez ${v.n} — rappel par ${remMethod==='sms'?'SMS':'e‑mail'}`:`Rendez‑vous enregistré chez ${v.n} — rappel par ${remMethod==='sms'?'SMS':'e‑mail'}`,4200);
+  go('rdv');
+}
+function completePending(){
+  if(!pendingBooking)return;const p=pendingBooking;pendingBooking=null;const v=V[p.vi];
+  appts.push({vi:p.vi,date:p.date,time:p.time,type:p.type,remind:'sms',contact:currentUser.email||'votre compte',pay:p.pay,dep:p.type==='reservation'?depositOf(v):0});
+  updateRdvDot();showToast(`${p.type==='reservation'?'Réservation':'Rendez‑vous'} confirmé chez ${v.n} ✦`,4200);go('rdv');
+}
+function updateRdvDot(){const dot=document.getElementById('rdvDot');if(appts.length){dot.style.display='grid';dot.textContent=appts.length}else dot.style.display='none'}
+function fmtDateLong(ds){return new Date(ds).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}
+function daysUntil(ds){const d=new Date(ds);d.setHours(0,0,0,0);const t=new Date();t.setHours(0,0,0,0);return Math.round((d-t)/86400000)}
+function renderRdv(){
+  const el=document.getElementById('rdvList');
+  if(!appts.length){el.innerHTML=`<div class="empty"><svg class="e-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 9h18M8 3v4M16 3v4"/></svg><p>Aucun rendez‑vous pour l'instant.<br>Ouvrez un prestataire et choisissez une date disponible.</p></div>`;return}
+  const sorted=[...appts].sort((a,b)=>new Date(a.date)-new Date(b.date));
+  el.innerHTML=sorted.map(a=>{const v=V[a.vi],du=daysUntil(a.date);
+    return `<div class="rdv"><div class="rd-ic" style="background:${grad(v.c)}">${illo(v.c)}</div>
+      <div class="rd-main"><h3>${v.n}</h3><div class="rd-meta"><span>${catById(v.c).nm}</span><span>${fmtDateLong(a.date)} · ${a.time}</span></div>
+        <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <span class="rd-badge ${a.type==='reservation'?'rd-resa':'rd-visite'}">${a.type==='reservation'?'Réservation · acompte '+fmt(a.dep)+' DT ('+a.pay+')':'Visite / rendez‑vous'}</span>
+          <span style="font-size:12px;color:var(--muted)">🔔 Rappel par ${a.remind==='sms'?'SMS':'e‑mail'} → ${a.contact}</span></div></div>
+      <div class="rd-act"><span class="rd-when">${du<=0?"Aujourd'hui":(du===1?'Demain':'dans '+du+' j')}</span>
+        <button class="rd-test" onclick="testRemind(${a.vi},'${a.date}','${a.time}','${a.remind}')">🔔 Tester le rappel</button></div></div>`;
+  }).join('');
+}
+function testRemind(vi,date,time,method){const v=V[vi];showToast(`${method==='sms'?'📲 SMS':'✉️ E‑mail'} — Rappel : RDV avec ${v.n} le ${fmtDateLong(date)} à ${time}`,4800)}
+/* ===== TOAST ===== */
+let toastT;
+function showToast(msg,ms=3400){const t=document.getElementById('toast');t.innerHTML=`<span class="ti">✦</span><span>${msg}</span>`;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),ms)}
+/* ===== SPARKLE CURSOR ===== */
+let lastSpark=0;
+function initSparkles(){
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const hero=document.querySelector('#view-discover .hero');if(!hero)return;
+  hero.addEventListener('mousemove',e=>{const now=Date.now();if(now-lastSpark<42)return;lastSpark=now;
+    const r=hero.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+    const s=document.createElement('span');s.className='spark';
+    s.textContent=['✦','✧','⋆','✦'][Math.floor(Math.random()*4)];
+    const sz=8+Math.random()*10;s.style.cssText=`left:${x}px;top:${y}px;font-size:${sz}px`;
+    hero.appendChild(s);setTimeout(()=>s.remove(),860);});
+}
+
+function gateLock(kind){
+  const txt={fav:["Vos favoris vous attendent","Créez un compte gratuit pour enregistrer vos prestataires préférés, les comparer et les retrouver partout."],plan:["Organisez votre mariage","Créez un compte gratuit pour accéder à votre budget, votre check‑list et votre compte à rebours."],rdv:["Vos rendez‑vous & réservations","Créez un compte gratuit pour prendre rendez‑vous, réserver et suivre toutes vos demandes."]}[kind];
+  return `<div class="gate-lock"><div class="gl-ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div><h3>${txt[0]}</h3><p>${txt[1]}</p><div class="gl-cta"><button class="btn btn-wine" onclick="openAuth('signup')">Créer un compte gratuit</button><button class="btn btn-line" onclick="openAuth('login')">Se connecter</button></div><div class="gl-note">C'est gratuit et ça prend 30 secondes.</div></div>`;
+}
+function setGates(){
+  [['fav','gateFav','favContent'],['plan','gatePlan','planContent'],['rdv','gateRdv','rdvList']].forEach(([k,gid,cid])=>{
+    const g=document.getElementById(gid),c=document.getElementById(cid);
+    if(currentUser){if(g)g.innerHTML='';if(c)c.style.display=''}
+    else{if(g)g.innerHTML=gateLock(k);if(c)c.style.display='none'}
+  });
+}
+
+/* ===== AUTH / ACCOUNT ===== */
+function renderAuth(){
+  const w=document.getElementById('acctWrap');if(!w)return;
+  if(!currentUser){w.innerHTML=`<button class="authbtn" onclick="openAuth('login')">Se connecter</button>`;return}
+  const ini=(currentUser.name.trim()[0]||'?').toUpperCase();
+  w.innerHTML=`<button class="avatar" onclick="toggleAcct(event)"><span class="av">${ini}</span>${currentUser.name.split(' ')[0]}</button>
+    <div class="acct-menu" id="acctMenu">
+      <a onclick="go('rdv');closeAcct()">📅 Mes rendez‑vous</a>
+      <a onclick="go('fav');closeAcct()">❤ Mes favoris</a>
+      <a onclick="go('plan');closeAcct()">📋 Mon mariage</a>
+      ${currentUser.role==='vendor'?`<a onclick="go('premium');setPlan('vendor');closeAcct()">🏛️ Espace prestataire</a>`:''}
+      <div class="sep"></div>
+      <a onclick="logout()">↩ Déconnexion</a>
+    </div>`;
+}
+function toggleAcct(e){e.stopPropagation();document.getElementById('acctMenu').classList.toggle('show')}
+function closeAcct(){const m=document.getElementById('acctMenu');if(m)m.classList.remove('show')}
+document.addEventListener('click',e=>{if(!e.target.closest('.acct'))closeAcct()});
+function logout(){currentUser=null;renderAuth();setGates();showToast('Vous êtes déconnecté')}
+function openAuth(mode){authMode=mode;renderAuthCard();document.getElementById('authOverlay').classList.add('show');document.body.style.overflow='hidden'}
+function closeAuth(){document.getElementById('authOverlay').classList.remove('show');document.body.style.overflow=''}
+function setAuthMode(m){authMode=m;renderAuthCard()}
+function setRole(r){authRole=r;renderAuthCard()}
+function renderAuthCard(){
+  const su=authMode==='signup';
+  document.getElementById('authCard').innerHTML=`
+   <div class="auth-top"><div class="mark">Zaffa <span style="font-family:Tajawal;color:var(--gold);font-size:16px">زفّة</span></div><button class="auth-close" onclick="closeAuth()" aria-label="Fermer">✕</button></div>
+   <div class="auth-tabs"><button class="${!su?'on':''}" onclick="setAuthMode('login')">Connexion</button><button class="${su?'on':''}" onclick="setAuthMode('signup')">Inscription</button></div>
+   <div class="auth-body">
+     ${su?`<div class="role"><button class="${authRole==='couple'?'on':''}" onclick="setRole('couple')">💍 Je me marie<small>Couple</small></button><button class="${authRole==='vendor'?'on':''}" onclick="setRole('vendor')">🏛️ Je suis pro<small>Prestataire</small></button></div>`:''}
+     <div class="social-btns">
+       <button class="sbtn" onclick="socialAuth('Google')"><span class="g" style="color:#4285F4">G</span> Continuer avec Google</button>
+       <button class="sbtn" onclick="socialAuth('Facebook')"><span class="g" style="color:#1877F2">f</span> Continuer avec Facebook</button>
+     </div>
+     <div class="auth-sep"><i></i>ou ${su?'avec votre e‑mail':''}<i></i></div>
+     ${su?`<div class="field"><label>Prénom & nom</label><input id="au-name" placeholder="Ex : Sarra Ben Ali"></div>`:''}
+     <div class="field"><label>E‑mail</label><input id="au-email" type="email" placeholder="vous@email.com"></div>
+     ${su?`<div class="field"><label>Téléphone</label><input id="au-phone" placeholder="22 333 444"></div>`:''}
+     <div class="field"><label>Mot de passe</label><input id="au-pass" type="password" placeholder="••••••••"></div>
+     ${!su?`<div style="text-align:right;margin:-4px 0 10px"><a class="auth-foot" style="margin:0" onclick="showToast('Lien de réinitialisation envoyé (démo)')">Mot de passe oublié ?</a></div>`:''}
+     <button class="btn btn-wine" style="width:100%;justify-content:center" onclick="doAuth()">${su?'Créer mon compte':'Se connecter'}</button>
+     <div class="auth-foot">${su?`Déjà un compte ? <a onclick="setAuthMode('login')">Connexion</a>`:`Pas encore de compte ? <a onclick="setAuthMode('signup')">Inscription</a>`}</div>
+     <div class="demo-note2">Démo — aucune donnée n'est réellement envoyée.</div>
+   </div>`;
+}
+function socialAuth(p){finishAuth(p+' User',authMode==='signup'?authRole:'couple','')}
+function doAuth(){
+  const su=authMode==='signup';
+  const email=(document.getElementById('au-email').value||'').trim();
+  if(!email){document.getElementById('au-email').focus();showToast('Indiquez votre e‑mail');return}
+  let name=su?((document.getElementById('au-name').value||'').trim()):'';
+  if(!name)name=email.split('@')[0];
+  finishAuth(name,su?authRole:'couple',email);
+}
+function finishAuth(name,role,email){
+  currentUser={name,role,email};closeAuth();renderAuth();setGates();
+  showToast(`Bienvenue, ${name.split(' ')[0]} ! 🎉`,4000);
+  if(pendingFav!=null){favs.add(pendingFav);pendingFav=null;render();renderFav()}
+  if(pendingBooking){completePending();return}
+  if(role==='vendor'){go('premium');setPlan('vendor')}
+}
+/* ===== SHARE ===== */
+function shareVendor(t){showToast(t==='lien'?'Lien copié dans le presse‑papier (démo)':'Partage sur '+t+'… (démo)')}
+/* ===== INSTAGRAM STRIP ===== */
+function initIg(){
+  const pick=['salle','robe','deco','photo','gateau','musique'];
+  document.getElementById('igGrid').innerHTML=pick.map(id=>`<div class="ig" onclick="showToast('Inspiration d’un vrai mariage Zaffa ✨ (démo)')"><div class="bg" style="background:${grad(id)}"></div><div class="pat"></div><div class="art">${illo(id)}</div><div class="ov"><span>❤ ${200+Math.floor(Math.random()*800)}</span><span>#zaffa</span></div></div>`).join('');
+}
+
+/* BOOT */
+initGeo();initCats();initPetals();render();renderBudget();renderChecklist();initSparkles();renderAuth();initIg();setGates();window.addEventListener('load',observeReveal);
+</script>
+</body>
+</html>
